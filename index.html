@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#00838f" />
+  <title>MyPitih</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2382/2382461.png" />
+  <style>
+    :root {
+      --primary: #00838f;
+      --primary-dark: #005662;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --green: #16a34a;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+
+    /* Lock Screen */
+    #lockScreen {
+      position: fixed; inset: 0; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 9999; padding: 24px; text-align: center;
+    }
+    .pin-input {
+      font-size: 24px; letter-spacing: 8px; text-align: center; width: 200px;
+      padding: 12px; border-radius: 12px; border: none; margin: 16px 0; outline: none;
+    }
+    .btn {
+      background: var(--accent); color: #111827; font-weight: 700; border: none;
+      padding: 12px 24px; border-radius: 10px; font-size: 15px; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-outline { background: transparent; border: 1px solid #cbd5e1; color: var(--text); padding: 8px 14px; font-size: 13px; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 18px 16px 24px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.2); }
+    .balance-box { margin-top: 14px; text-align: center; }
+    .balance-box small { opacity: 0.85; font-size: 12px; }
+    .balance-box h1 { margin: 4px 0 0; font-size: 30px; }
+
+    .summary-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;
+    }
+    .summary-card {
+      background: rgba(255,255,255,0.14); padding: 10px; border-radius: 12px; text-align: center;
+    }
+    .summary-card span { display: block; font-size: 11px; opacity: 0.85; }
+    .summary-card strong { font-size: 15px; }
+
+    /* Container & Forms */
+    .container { padding: 16px; max-width: 540px; margin: auto; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 14px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 15px; color: var(--primary-dark); }
+    .form-group { margin-bottom: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; background: #fff;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Transaction List */
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid #f1f5f9;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-title { font-weight: 600; font-size: 14px; }
+    .tx-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .tx-amt { font-weight: 700; font-size: 14px; }
+    .in { color: var(--green); }
+    .out { color: var(--red); }
+    .sync-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+    .synced { background: var(--green); }
+    .pending { background: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- Skrin Kunci PIN -->
+  <div id="lockScreen">
+    <div style="font-size:42px;">💰</div>
+    <h2 style="margin:8px 0 4px; font-size:22px;">MyPitih</h2>
+    <p style="margin:0; font-size:13px; opacity:0.85;">Masukkan PIN Keselamatan</p>
+    <input type="password" id="pinInput" class="pin-input" inputmode="numeric" maxlength="6" placeholder="••••" />
+    <button class="btn" onclick="unlockApp()">Buka Aplikasi</button>
+    <p id="pinError" style="color:#fecaca; font-size:12px; margin-top:10px;"></p>
+  </div>
+
+  <!-- Antaramuka Utama -->
+  <header>
+    <div class="header-top">
+      <div>
+        <div style="font-size:18px; font-weight:700;">MyPitih</div>
+        <div style="font-size:11px; opacity:0.85;">100% Offline + Auto-Backup</div>
+      </div>
+      <span id="netStatus" class="badge">Menyemak...</span>
+    </div>
+    <div class="balance-box">
+      <small>Baki Semasa</small>
+      <h1 id="totalBalance">RM 0.00</h1>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <span>Pitih Masuk</span>
+        <strong id="totalIn">RM 0.00</strong>
+      </div>
+      <div class="summary-card">
+        <span>Pitih Keluar</span>
+        <strong id="totalOut">RM 0.00</strong>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Borang Rekod Transaksi -->
+    <div class="card">
+      <h3>Tambah Rekod Baharu</h3>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Jenis</label>
+          <select id="txType">
+            <option value="Keluar">Belanja (Keluar)</option>
+            <option value="Masuk">Pendapatan (Masuk)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tarikh</label>
+          <input type="date" id="txDate" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Kategori</label>
+          <select id="txCategory">
+            <option value="Makan & Minum">Makan & Minum</option>
+            <option value="Dapur & Barang Rumah">Dapur & Barang Rumah</option>
+            <option value="Minyak & Kenderaan">Minyak & Kenderaan</option>
+            <option value="Anak & Sekolah">Anak & Sekolah</option>
+            <option value="Bil & Utiliti">Bil & Utiliti</option>
+            <option value="Gaji / Elaun">Gaji / Elaun</option>
+            <option value="Simpanan">Simpanan</option>
+            <option value="Lain-lain">Lain-lain</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Jumlah (RM)</label>
+          <input type="number" id="txAmount" step="0.01" inputmode="decimal" placeholder="0.00" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Catatan</label>
+        <input type="text" id="txNote" placeholder="Contoh: Sarapan pagi / Isi minyak Wish" />
+      </div>
+      <button class="btn btn-primary" onclick="addTransaction()">Simpan Rekod</button>
+    </div>
+
+    <!-- Tetapan Sambungan Google Sheets -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Sambungan Cloud (Google Sheets)</h3>
+        <button class="btn btn-outline" onclick="toggleConfig()">Tetapan</button>
+      </div>
+      <div id="configPanel" style="display:none; margin-top:12px;">
+        <div class="form-group">
+          <label>URL Web App Google Apps Script (/exec)</label>
+          <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <button class="btn btn-primary" onclick="saveScriptUrl()">Simpan URL & Sync Sekarang</button>
+      </div>
+      <p id="syncInfo" style="font-size:12px; color:var(--muted); margin:8px 0 0;"></p>
+    </div>
+
+    <!-- Senarai Rekod -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">Rekod Terkini</h3>
+        <button class="btn btn-outline" onclick="syncPending()">Sync Manual</button>
+      </div>
+      <div id="txList"></div>
+    </div>
+  </div>
+
+  <script>
+    // Daftarkan Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(console.error);
+    }
+
+    const STORAGE_KEY = 'mypitih_transactions_v1';
+    const URL_KEY = 'mypitih_script_url';
+    const PIN_SESSION_KEY = 'mypitih_unlocked_pin';
+
+    document.getElementById('txDate').valueAsDate = new Date();
+    document.getElementById('scriptUrlInput').value = localStorage.getItem(URL_KEY) || '';
+
+    function updateNetStatus() {
+      const el = document.getElementById('netStatus');
+      if (navigator.onLine) {
+        el.textContent = 'Online';
+        syncPending();
+      } else {
+        el.textContent = 'Offline';
+      }
+    }
+    window.addEventListener('online', updateNetStatus);
+    window.addEventListener('offline', updateNetStatus);
+
+    function toggleConfig() {
+      const p = document.getElementById('configPanel');
+      p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function saveScriptUrl() {
+      const url = document.getElementById('scriptUrlInput').value.trim();
+      localStorage.setItem(URL_KEY, url);
+      toggleConfig();
+      syncPending();
+    }
+
+    async function unlockApp() {
+      const pin = document.getElementById('pinInput').value.trim();
+      const err = document.getElementById('pinError');
+      if (!pin) {
+        err.textContent = 'Sila masukkan nombor PIN.';
+        return;
+      }
+
+      const scriptUrl = localStorage.getItem(URL_KEY);
+      // Jika URL belum diset (kali pertama), benarkan masuk dahulu untuk set URL
+      if (!scriptUrl) {
+        sessionStorage.setItem(PIN_SESSION_KEY, pin);
+        document.getElementById('lockScreen').style.display = 'none';
+        toggleConfig();
+        return;
+      }
+
+      // Jika offline, semak PIN yang pernah berjaya disahkan pada peranti ini
+      const savedLocalPin = localStorage.getItem('mypitih_verified_pin');
+      if (!navigator.onLine) {
+        if (savedLocalPin && savedLocalPin === pin) {
+          sessionStorage.setItem(PIN_SESSION_KEY, pin);
+          document.getElementById('lockScreen').style.display = 'none';
+        } else {
+          err.textContent = 'Mod Offline: Gunakan PIN yang telah disahkan sebelum ini.';
+        }
+        return;
+      }
+
+      err.textContent = 'Mengesahkan PIN...';
+      try {
+        const res = await fetch(`${scriptUrl}?action=verify&pin=${encodeURIComponent(pin)}`);
+        const data = await res.json();
+        if (data.valid) {
+          localStorage.setItem('mypitih_verified_pin', pin);
+          sessionStorage.setItem(PIN_SESSION_KEY, pin);
+          document.getElementById('lockScreen').style.display = 'none';
+          err.textContent = '';
+          syncPending();
+        } else {
+          err.textContent = 'PIN tidak sah!';
+        }
+      } catch (e) {
+        // Fallback jika pelayan lambat tetapi PIN tempatan sepadan
+        if (savedLocalPin && savedLocalPin === pin) {
+          sessionStorage.setItem(PIN_SESSION_KEY, pin);
+          document.getElementById('lockScreen').style.display = 'none';
+        } else {
+          err.textContent = 'Gagal menghubungi pelayan. Semak URL Web App.';
+        }
+      }
+    }
+
+    function getTransactions() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function saveTransactions(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderTransactions();
+    }
+
+    function addTransaction() {
+      const type = document.getElementById('txType').value;
+      const date = document.getElementById('txDate').value;
+      const category = document.getElementById('txCategory').value;
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      const note = document.getElementById('txNote').value.trim();
+
+      if (!date || isNaN(amount) || amount <= 0) {
+        alert('Sila masukkan tarikh dan jumlah yang sah.');
+        return;
+      }
+
+      const list = getTransactions();
+      list.unshift({
+        id: 'TX-' + Date.now(),
+        date,
+        type,
+        category,
+        amount,
+        note: note || category,
+        synced: false
+      });
+
+      saveTransactions(list);
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+      syncPending();
+    }
+
+    async function syncPending() {
+      const scriptUrl = localStorage.getItem(URL_KEY);
+      const pin = sessionStorage.getItem(PIN_SESSION_KEY) || localStorage.getItem('mypitih_verified_pin');
+      const info = document.getElementById('syncInfo');
+
+      if (!scriptUrl) {
+        info.textContent = 'URL Apps Script belum ditetapkan. Tekan Tetapan untuk pautkan Google Sheets.';
+        return;
+      }
+
+      const list = getTransactions();
+      const unsynced = list.filter(item => !item.synced);
+
+      if (unsynced.length === 0) {
+        info.textContent = 'Semua rekod telah disegerakkan ke Google Sheets.';
+        return;
+      }
+
+      if (!navigator.onLine) {
+        info.textContent = `${unsynced.length} rekod menunggu talian internet untuk auto-backup.`;
+        return;
+      }
+
+      info.textContent = `Menghantar ${unsynced.length} rekod ke Google Sheets...`;
+
+      try {
+        const res = await fetch(scriptUrl, {
+          method: 'POST',
+          body: JSON.stringify({ pin, records: unsynced })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          const syncedIds = new Set(unsynced.map(u => u.id));
+          const updated = list.map(item => syncedIds.has(item.id) ? { ...item, synced: true } : item);
+          saveTransactions(updated);
+          info.textContent = 'Berjaya disegerakkan ke Google Sheets.';
+        } else {
+          info.textContent = 'Ralat pengesahan PIN semasa menyegerak.';
+        }
+      } catch (err) {
+        info.textContent = 'Segerak tertangguh (akan cuba semula apabila sambungan stabil).';
+      }
+    }
+
+    function renderTransactions() {
+      const list = getTransactions();
+      const container = document.getElementById('txList');
+      let totalIn = 0, totalOut = 0;
+
+      container.innerHTML = '';
+      list.forEach(tx => {
+        if (tx.type === 'Masuk') totalIn += tx.amount;
+        else totalOut += tx.amount;
+
+        const div = document.createElement('div');
+        div.className = 'tx-item';
+        div.innerHTML = `
+          <div>
+            <div class="tx-title">
+              <span class="sync-dot ${tx.synced ? 'synced' : 'pending'}"></span>
+              ${tx.note}
+            </div>
+            <div class="tx-meta">${tx.date} • ${tx.category}</div>
+          </div>
+          <div class="tx-amt ${tx.type === 'Masuk' ? 'in' : 'out'}">
+            ${tx.type === 'Masuk' ? '+' : '-'} RM ${tx.amount.toFixed(2)}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = '<p style="font-size:13px; color:var(--muted); text-align:center;">Tiada rekod lagi.</p>';
+      }
+
+      const bal = totalIn - totalOut;
+      document.getElementById('totalBalance').textContent = `RM ${bal.toFixed(2)}`;
+      document.getElementById('totalIn').textContent = `RM ${totalIn.toFixed(2)}`;
+      document.getElementById('totalOut').textContent = `RM ${totalOut.toFixed(2)}`;
+    }
+
+    renderTransactions();
+    updateNetStatus();
+  </script>
+</body>
+</html>
