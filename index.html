@@ -38,9 +38,9 @@
     .card { background:#fff; border-radius:10px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); margin-bottom:14px; }
     .c-title { font-size:14px; font-weight:600; color:#37474f; margin:0 0 12px; display:flex; justify-content:space-between; align-items:center; }
     .s-row { display:flex; justify-content:space-between; padding:6px 0; font-size:15px; }
-    .l-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #eee; cursor:pointer; }
+    .l-row { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid #eee; cursor:pointer; }
     .l-row:last-child { border-bottom:none; }
-    .b-ico { width:36px; height:36px; border-radius:50%; background:var(--pt); color:var(--p); display:flex; align-items:center; justify-content:center; }
+    .b-ico { width:36px; height:36px; border-radius:50%; background:var(--pt); color:var(--p); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
     .prog-t { height:8px; background:#eceff1; border-radius:99px; overflow:hidden; margin:4px 0 12px; }
     .prog-f { height:100%; background:var(--p); }
     .chip { background:#eceff1; color:#37474f; padding:5px 10px; border-radius:99px; font-size:12px; display:inline-block; margin:4px 4px 0 0; }
@@ -51,6 +51,8 @@
     label { display:block; font-size:12px; color:var(--mut); margin-bottom:4px; }
     input, select { width:100%; padding:10px 12px; border:1px solid #cfd8dc; border-radius:8px; font-size:14px; background:#fff; }
     .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .meta-box { font-size:11px; color:var(--p); background:var(--pt); padding:8px 10px; border-radius:6px; margin-bottom:11px; display:none; font-weight:500; }
+    .keyin-tag { font-size:10px; color:var(--p); margin-top:2px; }
   </style>
 </head>
 <body>
@@ -75,7 +77,7 @@
     <button class="d-item" data-v="vSet" onclick="go('vSet','Settings & Categories',this)"><span class="material-icons">settings</span>Settings & Categories</button>
     <button class="d-item" onclick="syncNow();tDraw(false)"><span class="material-icons">sync</span>Sync Sekarang</button>
     <button class="d-item" style="color:var(--red);" onclick="lock()"><span class="material-icons" style="color:var(--red);">lock</span>Kunci Aplikasi</button>
-    <div style="margin-top:auto;padding:16px 20px;font-size:11px;color:var(--mut);">Versi 2.2 (Format: 1 January 2027)</div>
+    <div style="margin-top:auto;padding:16px 20px;font-size:11px;color:var(--mut);">Versi 2.6 (Key-in: Hari, Tarikh, Masa)</div>
   </aside>
 
   <header class="top-hdr">
@@ -140,29 +142,35 @@
     <div class="sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><strong id="mTitle" style="font-size:16px;color:var(--p);">Tambah Transaksi</strong><button class="ibtn" onclick="closeM()"><span class="material-icons">close</span></button></div>
       <input type="hidden" id="eId" />
+      <input type="hidden" id="eCreated" />
       <div class="g2">
         <div class="fg"><label>Jenis</label><select id="tType"><option value="Expense">Expense (Belanja)</option><option value="Income">Income (Masuk)</option></select></div>
         <div class="fg"><label>Akaun</label><select id="tAcc"></select></div>
       </div>
       <div class="g2">
-        <div class="fg"><label>Tarikh</label><input type="date" id="tDate" /></div>
-        <div class="fg"><label>Jumlah (RM)</label><input type="number" id="tAmt" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+        <div class="fg"><label>Tarikh Transaksi</label><input type="date" id="tDate" /></div>
+        <div class="fg"><label>Masa Transaksi</label><input type="time" id="tTime" /></div>
       </div>
       <div class="g2">
+        <div class="fg"><label>Jumlah (RM)</label><input type="number" id="tAmt" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
         <div class="fg"><label>Kategori</label><select id="tCat"></select></div>
-        <div class="fg"><label>Tag</label><select id="tTag"><option>Personal</option><option>Maintenance</option><option>Foods</option><option>RON95</option><option>Phone</option><option>Ansuran</option><option>Takaful</option><option>Holiday</option><option>Air</option><option>Elektrik</option><option>Insurans</option></select></div>
       </div>
-      <div class="fg"><label>Catatan</label><input id="tNote" placeholder="Contoh: Lunch" /></div>
+      <div class="g2">
+        <div class="fg"><label>Tag</label><select id="tTag"><option>Personal</option><option>Maintenance</option><option>Foods</option><option>RON95</option><option>Phone</option><option>Ansuran</option><option>Takaful</option><option>Holiday</option><option>Air</option><option>Elektrik</option><option>Insurans</option></select></div>
+        <div class="fg"><label>Catatan</label><input id="tNote" placeholder="Contoh: Lunch" /></div>
+      </div>
+      <div id="metaBox" class="meta-box"></div>
       <div style="display:flex;gap:10px;"><button id="delBtn" class="btn" style="background:var(--red);display:none;" onclick="delTx()">Padam</button><button class="btn btn-p" onclick="saveTx()">Simpan Transaksi</button></div>
     </div>
   </div>
 
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-    const K_TX='mypitih_transactions_v2', K_CAT='mypitih_categories_v1', K_ACC='mypitih_accounts_v1', K_URL='mypitih_script_url', K_PIN='mypitih_verified_pin', K_DEL='mypitih_deleted_ids';
+    const K_TX='mypitih_transactions_v2', K_CAT='mypitih_categories_v1', K_ACC='mypitih_accounts_v1', K_URL='mypitih_script_url', K_PIN='mypitih_verified_pin', K_DEL='mypitih_deleted_ids', K_KEYIN='mypitih_keyin_log_v1';
     const DEF_CAT=['Foods','Ahmad Faiq','Ahmad Thaqif','Qaisara Amna','Aufa Aqila','BiDaDaRi SyUrGA','Baiti Jannati','Kereta','Households','Bills and Utilities','Saving','Salary','Others'];
     const DEF_ACC=['Gaji','Tunai','Simpanan'];
     const EN_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const MY_DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
     let yr=new Date().getFullYear(), mo=new Date().getMonth(), isSyncing=false, syncQueued=false;
 
     function parseDateObj(val){
@@ -186,16 +194,91 @@
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     }
 
+    function to12hTime(val){
+      if(!val) return '';
+      const s=String(val).trim();
+      const m24=s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+      if(m24){
+        let h=parseInt(m24[1],10);
+        const ampm=h>=12?'PM':'AM';
+        h=h%12||12;
+        return `${String(h).padStart(2,'0')}:${m24[2]} ${ampm}`;
+      }
+      return s;
+    }
+    function to24hTime(val){
+      if(!val) return '';
+      const s=String(val).trim();
+      if(/^\d{2}:\d{2}$/.test(s)) return s;
+      const m12=s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      if(m12){
+        let h=parseInt(m12[1],10);
+        const ap=m12[3].toUpperCase();
+        if(ap==='PM' && h<12) h+=12;
+        if(ap==='AM' && h===12) h=0;
+        return `${String(h).padStart(2,'0')}:${m12[2]}`;
+      }
+      return '';
+    }
+    function timeToMinutes(val){
+      const t24=to24hTime(val);
+      if(!t24) return -1;
+      const [h,m]=t24.split(':').map(Number);
+      return h*60+m;
+    }
+
+    // Format Key-in: "Hari, Tarikh, Masa" (cth: "Isnin, 21 December 2026, 11:37 PM")
+    function formatKeyInFromDate(d){
+      const dayName=MY_DAYS[d.getDay()];
+      let h=d.getHours();
+      const ap=h>=12?'PM':'AM';
+      h=h%12||12;
+      const tm=`${String(h).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} ${ap}`;
+      return `${dayName}, ${d.getDate()} ${EN_MONTHS[d.getMonth()]} ${d.getFullYear()}, ${tm}`;
+    }
+    function nowKeyInLabel(){
+      return formatKeyInFromDate(new Date());
+    }
+    function formatKeyInDisplay(raw){
+      if(!raw) return '';
+      const s=String(raw).trim();
+      if(/^(Ahad|Isnin|Selasa|Rabu|Khamis|Jumaat|Sabtu),/i.test(s)) return s;
+      const parts=s.split(',');
+      if(parts.length>=2){
+        const dObj=parseDateObj(parts[0]);
+        if(dObj) return `${MY_DAYS[dObj.getDay()]}, ${parts[0].trim()}, ${parts.slice(1).join(',').trim()}`;
+      }
+      return s;
+    }
+
+    const getKeyInMap=()=>JSON.parse(localStorage.getItem(K_KEYIN)||'{}');
+    const setKeyInTime=(id,ts)=>{
+      if(!id||!ts) return;
+      const formatted=formatKeyInDisplay(ts);
+      const m=getKeyInMap();
+      m[String(id)]=formatted;
+      localStorage.setItem(K_KEYIN,JSON.stringify(m));
+    };
+
     const getCats=()=>JSON.parse(localStorage.getItem(K_CAT)||JSON.stringify(DEF_CAT));
     const getAccs=()=>JSON.parse(localStorage.getItem(K_ACC)||JSON.stringify(DEF_ACC));
     const getTxs=()=>JSON.parse(localStorage.getItem(K_TX)||'[]');
     const getDels=()=>JSON.parse(localStorage.getItem(K_DEL)||'[]');
     const setTxs=l=>{
-      l.forEach(x=>{ x.date=toLongDate(x.date); });
+      const kMap=getKeyInMap();
+      l.forEach(x=>{
+        x.date=toLongDate(x.date);
+        x.time=to12hTime(x.time||'');
+        const rawK=x.createdAt||kMap[String(x.id)]||'';
+        if(rawK) x.createdAt=formatKeyInDisplay(rawK);
+      });
       l.sort((a,b)=>{
         const da=parseDateObj(a.date), db=parseDateObj(b.date);
         const diff=(db?db.getTime():0)-(da?da.getTime():0);
-        return diff!==0 ? diff : String(b.id).localeCompare(String(a.id));
+        if(diff!==0) return diff;
+        const tDiff=timeToMinutes(b.time)-timeToMinutes(a.time);
+        if(tDiff!==0) return tDiff;
+        return String(b.id).localeCompare(String(a.id));
       });
       localStorage.setItem(K_TX,JSON.stringify(l));
       render();
@@ -238,28 +321,73 @@
       document.getElementById('tCat').innerHTML=getCats().map(c=>`<option>${c}</option>`).join('');
       document.getElementById('tAcc').innerHTML=getAccs().map(a=>`<option>${a}</option>`).join('');
       document.getElementById('txModal').style.display='flex';
+      const meta=document.getElementById('metaBox');
       if(tx){
-        document.getElementById('mTitle').textContent='Sunting Transaksi';document.getElementById('eId').value=tx.id;
-        document.getElementById('tType').value=tx.type;document.getElementById('tAcc').value=tx.account||'Gaji';
-        document.getElementById('tDate').value=toIsoDate(tx.date);document.getElementById('tAmt').value=tx.amount;
-        document.getElementById('tCat').value=tx.category;document.getElementById('tTag').value=tx.tag||'Personal';
-        document.getElementById('tNote').value=tx.note;document.getElementById('delBtn').style.display='block';
+        const kTs=formatKeyInDisplay(tx.createdAt||getKeyInMap()[String(tx.id)]||'');
+        document.getElementById('mTitle').textContent='Sunting Transaksi';
+        document.getElementById('eId').value=tx.id;
+        document.getElementById('eCreated').value=kTs;
+        document.getElementById('tType').value=tx.type;
+        document.getElementById('tAcc').value=tx.account||'Gaji';
+        document.getElementById('tDate').value=toIsoDate(tx.date);
+        document.getElementById('tTime').value=to24hTime(tx.time);
+        document.getElementById('tAmt').value=tx.amount;
+        document.getElementById('tCat').value=tx.category;
+        document.getElementById('tTag').value=tx.tag||'Personal';
+        document.getElementById('tNote').value=tx.note;
+        document.getElementById('delBtn').style.display='block';
+        if(kTs){
+          meta.style.display='block';
+          meta.textContent=`Key-in: ${kTs}`;
+        }else{
+          meta.style.display='none';
+        }
       }else{
-        document.getElementById('mTitle').textContent='Tambah Transaksi';document.getElementById('eId').value='';
-        document.getElementById('tType').value='Expense';document.getElementById('tAcc').value='Gaji';
-        document.getElementById('tDate').value=toIsoDate(new Date());document.getElementById('tAmt').value='';
-        document.getElementById('tNote').value='';document.getElementById('delBtn').style.display='none';
+        const now=new Date();
+        document.getElementById('mTitle').textContent='Tambah Transaksi';
+        document.getElementById('eId').value='';
+        document.getElementById('eCreated').value='';
+        document.getElementById('tType').value='Expense';
+        document.getElementById('tAcc').value='Gaji';
+        document.getElementById('tDate').value=toIsoDate(now);
+        document.getElementById('tTime').value=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        document.getElementById('tAmt').value='';
+        document.getElementById('tNote').value='';
+        document.getElementById('delBtn').style.display='none';
+        meta.style.display='none';
       }
     }
     const closeM=()=>document.getElementById('txModal').style.display='none';
     function saveTx(){
-      const id=document.getElementById('eId').value, type=document.getElementById('tType').value, account=document.getElementById('tAcc').value,
-            rawDate=document.getElementById('tDate').value, amount=parseFloat(document.getElementById('tAmt').value),
-            category=document.getElementById('tCat').value, tag=document.getElementById('tTag').value, note=document.getElementById('tNote').value.trim()||category;
+      const id=document.getElementById('eId').value,
+            existingCreated=document.getElementById('eCreated').value,
+            type=document.getElementById('tType').value,
+            account=document.getElementById('tAcc').value,
+            rawDate=document.getElementById('tDate').value,
+            rawTime=document.getElementById('tTime').value,
+            amount=parseFloat(document.getElementById('tAmt').value),
+            category=document.getElementById('tCat').value,
+            tag=document.getElementById('tTag').value,
+            note=document.getElementById('tNote').value.trim()||category;
       if(!rawDate||isNaN(amount)||amount<=0){alert('Sila masukkan tarikh dan jumlah.');return;}
       const date=toLongDate(rawDate);
+      const time=to12hTime(rawTime);
       let l=getTxs();
-      l=id?l.map(x=>x.id===id?{...x,date,type,account,category,tag,amount,note,synced:false}:x):[{id:'TX-'+Date.now(),date,type,account,category,tag,amount,note,synced:false},...l];
+
+      if(!id){
+        const dup=l.find(x=>x.date===date && x.type===type && x.account===account && x.category===category && Math.abs(Number(x.amount)-amount)<0.005);
+        if(dup){
+          const prevInfo=dup.createdAt?` (diisi pada ${formatKeyInDisplay(dup.createdAt)})`:(dup.time?` (jam ${dup.time})`:'');
+          if(!confirm(`Amaran: Rekod serupa RM${amount.toFixed(2)} (${category}) pada ${date}${prevInfo} sudah wujud.\n\nAdakah anda pasti mahu simpan sekali lagi?`)) return;
+        }
+      }
+
+      const finalId=id||('TX-'+Date.now());
+      const createdAt=id?(formatKeyInDisplay(existingCreated)||nowKeyInLabel()):nowKeyInLabel();
+      setKeyInTime(finalId,createdAt);
+
+      l=id?l.map(x=>x.id===id?{...x,date,time,type,account,category,tag,amount,note,createdAt,synced:false}:x)
+          :[{id:finalId,date,time,type,account,category,tag,amount,note,createdAt,synced:false},...l];
       setTxs(l);closeM();syncNow();
     }
     function delTx(){
@@ -292,7 +420,8 @@
       bdg.textContent='↻ Syncing...';
       try{
         if(uns.length>0 || dels.length>0){
-          const rPost=await fetch(u,{method:'POST',body:JSON.stringify({pin,records:uns,deletedIds:dels})}), resPost=await rPost.json();
+          const cleanPayload=uns.map(({createdAt,synced,...rest})=>rest);
+          const rPost=await fetch(u,{method:'POST',body:JSON.stringify({pin,records:cleanPayload,deletedIds:dels})}), resPost=await rPost.json();
           if(resPost.status!=='success'){
             inf.textContent='Ralat pengesahan PIN semasa hantar data.';bdg.textContent='⚠ Ralat PIN';return;
           }
@@ -304,6 +433,7 @@
           const latestTxs=getTxs();
           const stillUnsynced=latestTxs.filter(x=>!x.synced);
           const stillDeleted=new Set(getDels().map(String));
+          const kMap=getKeyInMap();
           const merged=new Map();
 
           resGet.records.forEach(x=>{
@@ -313,19 +443,21 @@
               merged.set(idStr,{
                 id:idStr,
                 date:cleanDate,
+                time:to12hTime(x.time||''),
                 type:x.type==='Income'?'Income':'Expense',
                 account:x.account||'Gaji',
                 category:x.category||'Others',
                 tag:x.tag||'',
                 amount:Number(x.amount),
                 note:x.note||x.category||'Transaksi',
+                createdAt:formatKeyInDisplay(kMap[idStr]||''),
                 synced:true
               });
             }
           });
 
           stillUnsynced.forEach(x=>{
-            if(!stillDeleted.has(String(x.id))) merged.set(String(x.id),{...x,date:toLongDate(x.date)});
+            if(!stillDeleted.has(String(x.id))) merged.set(String(x.id),{...x,date:toLongDate(x.date),time:to12hTime(x.time||'')});
           });
 
           const finalList=Array.from(merged.values());
@@ -352,7 +484,7 @@
     }
 
     function expJson(){
-      const cleanExport=getTxs().map(({synced,...rest})=>({...rest,date:toLongDate(rest.date)}));
+      const cleanExport=getTxs().map(({synced,...rest})=>({...rest,date:toLongDate(rest.date),time:to12hTime(rest.time||'')}));
       const a=document.createElement('a');
       a.href=URL.createObjectURL(new Blob([JSON.stringify(cleanExport,null,2)],{type:'application/json'}));
       a.download=`mypitih-${toIsoDate(new Date())}.json`;
@@ -368,15 +500,20 @@
           if(!Array.isArray(arr)||arr.length===0)throw new Error('Tiada rekod transaksi ditemui dalam fail.');
           const clean=arr.map((x,i)=>{
             const parsed=parseDateObj(x.date);
+            const idStr=String(x.id||('TX-IMP-'+Date.now()+'-'+i));
+            const kFormatted=x.createdAt?formatKeyInDisplay(x.createdAt):'';
+            if(kFormatted) setKeyInTime(idStr,kFormatted);
             return {
-              id:String(x.id||('TX-IMP-'+Date.now()+'-'+i)),
+              id:idStr,
               date:parsed?toLongDate(parsed):'',
+              time:to12hTime(x.time||''),
               type:(String(x.type).toLowerCase()==='income')?'Income':'Expense',
               account:x.account||'Gaji',
               category:x.category||'Others',
               tag:x.tag||'',
               amount:Number(x.amount),
               note:x.note||x.category||'Import',
+              createdAt:kFormatted,
               synced:false
             };
           }).filter(x=>x.date && !isNaN(x.amount));
@@ -398,7 +535,10 @@
 
     function rowHtml(tx){
       const inc=tx.type==='Income';
-      return `<div class="l-row" onclick='openM(${JSON.stringify(tx).replace(/'/g,"&#39;")})'><div class="flex-c"><div class="b-ico"><span class="material-icons">${inc?'arrow_downward':'receipt'}</span></div><div><div style="font-size:14px;font-weight:500;">${tx.note}</div><div style="font-size:11px;color:var(--mut);">${tx.date} • ${tx.category} (${tx.account||'Gaji'})</div></div></div><div style="text-align:right;"><div style="font-weight:600;font-size:14px;color:${inc?'var(--grn)':'var(--red)'};">${inc?'+':'-'}RM${tx.amount.toFixed(2)}</div><div style="font-size:11px;color:var(--mut);">${tx.tag||''}</div></div></div>`;
+      const dtLabel=tx.time?`${tx.date}, ${tx.time}`:tx.date;
+      const kFormatted=formatKeyInDisplay(tx.createdAt||'');
+      const kHtml=kFormatted?`<div class="keyin-tag">Key-in: ${kFormatted}</div>`:'';
+      return `<div class="l-row" onclick='openM(${JSON.stringify(tx).replace(/'/g,"&#39;")})'><div class="flex-c" style="align-items:flex-start;"><div class="b-ico"><span class="material-icons">${inc?'arrow_downward':'receipt'}</span></div><div><div style="font-size:14px;font-weight:500;">${tx.note}</div><div style="font-size:11px;color:var(--mut);">${dtLabel} • ${tx.category} (${tx.account||'Gaji'})</div>${kHtml}</div></div><div style="text-align:right;flex-shrink:0;"><div style="font-weight:600;font-size:14px;color:${inc?'var(--grn)':'var(--red)'};">${inc?'+':'-'}RM${tx.amount.toFixed(2)}</div><div style="font-size:11px;color:var(--mut);">${tx.tag||''}</div></div></div>`;
     }
     function repHtml(elId,map,tot){
       const arr=Object.entries(map).sort((a,b)=>b[1]-a[1]);
