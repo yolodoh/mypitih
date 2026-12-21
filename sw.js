@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mypitih-cache-v2.9';
+const CACHE_NAME = 'mypitih-cache-v3.1';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE_NAME).then(async c => { for (const a of CORE_ASSETS) { try { const r = await fetch(a, { cache: 'no-store' }); if (r.ok) await c.put(a, r); } catch (_) {} } })); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
