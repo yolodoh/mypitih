@@ -1,11 +1,10 @@
-const CACHE_NAME = 'mypitih-cache-v2.3';
+const CACHE_NAME = 'mypitih-cache-v2.6';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json'
 ];
 
-// 1. INSTALL: Simpan fail teras secara selamat (tidak gagal jika 1 fail tiada)
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
@@ -14,26 +13,20 @@ self.addEventListener('install', event => {
         try {
           const res = await fetch(asset, { cache: 'no-store' });
           if (res.ok) await cache.put(asset, res);
-        } catch (e) {
-          // Abaikan jika gagal semasa install supaya SW tetap aktif
-        }
+        } catch (e) {}
       }
     })
   );
 });
 
-// 2. ACTIVATE: Padam semua cache versi lama secara automatik
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
-      )
+      Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))
     ).then(() => self.clients.claim())
   );
 });
 
-// Fungsi bantuan: Fetch dengan had masa 3 saat supaya aplikasi tidak 'jammed'
 async function fetchWithTimeout(req, ms = 3000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
@@ -47,19 +40,15 @@ async function fetchWithTimeout(req, ms = 3000) {
   }
 }
 
-// 3. FETCH: Network-First dengan timeout 3s untuk app, Cache-First selamat untuk aset luar
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-
-  // Jangan ganggu panggilan API Google Apps Script
   if (url.hostname.includes('script.google.com') || url.hostname.includes('script.googleusercontent.com')) {
     return;
   }
 
-  // Fail aplikasi sendiri (GitHub Pages): Network-First (max 3 saat) -> Fallback Cache
   if (url.origin === self.location.origin) {
     event.respondWith(
       fetchWithTimeout(req, 3000)
@@ -83,7 +72,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Fon & Ikon luaran (Material Icons / Flaticon): Cache-First + Response sah jika offline
   event.respondWith(
     caches.match(req).then(cached => {
       if (cached) return cached;
