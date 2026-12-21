@@ -43,7 +43,9 @@
     .b-ico { width:36px; height:36px; border-radius:50%; background:var(--pt); color:var(--p); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
     .prog-t { height:8px; background:#eceff1; border-radius:99px; overflow:hidden; margin:4px 0 12px; }
     .prog-f { height:100%; background:var(--p); }
-    .chip { background:#eceff1; color:#37474f; padding:5px 10px; border-radius:99px; font-size:12px; display:inline-block; margin:4px 4px 0 0; }
+    .chip { background:#eceff1; color:#37474f; padding:6px 11px; border-radius:99px; font-size:12px; display:inline-flex; align-items:center; gap:6px; margin:5px 5px 0 0; cursor:pointer; border:1px solid #dfe5e8; }
+    .chip-dot { width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+    .col-pick { width:44px !important; height:40px; padding:2px !important; border-radius:8px; cursor:pointer; flex-shrink:0; }
     .fab { position:fixed; right:20px; bottom:22px; width:56px; height:56px; border-radius:50%; background:var(--ol); color:#fff; border:none; box-shadow:0 4px 12px rgba(0,0,0,.28); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:200; }
     #txModal { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:800; display:none; align-items:flex-end; justify-content:center; }
     .sheet { background:#fff; width:100%; max-width:560px; border-radius:18px 18px 0 0; padding:20px 18px 26px; max-height:90vh; overflow-y:auto; }
@@ -53,6 +55,12 @@
     .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .meta-box { font-size:11px; color:var(--p); background:var(--pt); padding:8px 10px; border-radius:6px; margin-bottom:11px; display:none; font-weight:500; }
     .keyin-tag { font-size:10px; color:var(--p); margin-top:2px; }
+    .pie-wrap { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+    .pie-ring { width:126px; height:126px; border-radius:50%; position:relative; flex-shrink:0; margin:auto; }
+    .pie-hole { position:absolute; inset:24px; background:#fff; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:4px; box-shadow:inset 0 1px 3px rgba(0,0,0,.08); }
+    .pie-leg { flex:1; min-width:170px; display:flex; flex-direction:column; gap:7px; }
+    .leg-item { display:flex; justify-content:space-between; align-items:center; font-size:12px; gap:8px; }
+    .leg-dot { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
   </style>
 </head>
 <body>
@@ -77,7 +85,7 @@
     <button class="d-item" data-v="vSet" onclick="go('vSet','Settings & Categories',this)"><span class="material-icons">settings</span>Settings & Categories</button>
     <button class="d-item" onclick="syncNow();tDraw(false)"><span class="material-icons">sync</span>Sync Sekarang</button>
     <button class="d-item" style="color:var(--red);" onclick="lock()"><span class="material-icons" style="color:var(--red);">lock</span>Kunci Aplikasi</button>
-    <div style="margin-top:auto;padding:16px 20px;font-size:11px;color:var(--mut);">Versi 2.6 (Key-in: Hari, Tarikh, Masa)</div>
+    <div style="margin-top:auto;padding:16px 20px;font-size:11px;color:var(--mut);">Versi 2.8 (Warna Tetap Kategori)</div>
   </aside>
 
   <header class="top-hdr">
@@ -101,6 +109,7 @@
         <div class="s-row"><span style="color:var(--mut);">Akaun Utama (Gaji)</span><strong id="ovAcc">RM0.00</strong></div>
       </div>
       <div class="card"><div class="c-title"><span>Trend Perbelanjaan Harian</span><span id="sBadge" style="font-size:11px;color:var(--p);"></span></div><div id="chartBox"></div></div>
+      <div class="card"><div class="c-title"><span>Pecahan Perbelanjaan Ikut Kategori</span><a href="javascript:void(0)" onclick="go('vExp','Expense reports')" style="font-size:12px;color:var(--p);text-decoration:none;">Perincian</a></div><div id="pieBox"></div></div>
       <div class="card"><div class="c-title"><span>Transaksi Terkini</span><a href="javascript:void(0)" onclick="go('vTx','Transactions')" style="font-size:12px;color:var(--p);text-decoration:none;">Lihat Semua</a></div><div id="recList"></div></div>
     </div>
   </main>
@@ -125,9 +134,14 @@
       <p id="sInfo" style="font-size:12px;color:var(--mut);margin:10px 0 0;"></p>
     </div>
     <div class="card">
-      <div class="c-title"><span>Urus Kategori</span></div>
-      <div style="display:flex;gap:8px;"><input id="nCat" placeholder="Kategori baharu..." /><button class="btn" style="background:var(--p);" onclick="addCat()">Tambah</button></div>
+      <div class="c-title"><span>Urus Kategori & Warna</span><span style="font-size:11px;color:var(--mut);font-weight:400;">Ketik kategori untuk tukar warna</span></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="color" id="nCatCol" value="#00838f" class="col-pick" title="Pilih warna kategori" />
+        <input id="nCat" placeholder="Kategori baharu..." />
+        <button class="btn" style="background:var(--p);flex-shrink:0;" onclick="addCat()">Tambah</button>
+      </div>
       <div id="catBox" style="margin-top:8px;"></div>
+      <input type="color" id="editCatCol" style="display:none;" onchange="applyCatColor(this.value)" />
     </div>
     <div class="card">
       <div class="c-title"><span>Sandaran & Import Data</span></div>
@@ -166,12 +180,60 @@
 
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-    const K_TX='mypitih_transactions_v2', K_CAT='mypitih_categories_v1', K_ACC='mypitih_accounts_v1', K_URL='mypitih_script_url', K_PIN='mypitih_verified_pin', K_DEL='mypitih_deleted_ids', K_KEYIN='mypitih_keyin_log_v1';
+    const K_TX='mypitih_transactions_v2', K_CAT='mypitih_categories_v1', K_CAT_COL='mypitih_category_colors_v1', K_ACC='mypitih_accounts_v1', K_URL='mypitih_script_url', K_PIN='mypitih_verified_pin', K_DEL='mypitih_deleted_ids', K_KEYIN='mypitih_keyin_log_v1';
     const DEF_CAT=['Foods','Ahmad Faiq','Ahmad Thaqif','Qaisara Amna','Aufa Aqila','BiDaDaRi SyUrGA','Baiti Jannati','Kereta','Households','Bills and Utilities','Saving','Salary','Others'];
+    const DEF_CAT_COLORS={
+      'Foods':'#e53935',
+      'Ahmad Faiq':'#1e88e5',
+      'Ahmad Thaqif':'#00acc1',
+      'Qaisara Amna':'#ec407a',
+      'Aufa Aqila':'#ab47bc',
+      'BiDaDaRi SyUrGA':'#d81b60',
+      'Baiti Jannati':'#8d6e63',
+      'Kereta':'#3949ab',
+      'Households':'#fb8c00',
+      'Bills and Utilities':'#f4511e',
+      'Saving':'#2e7d32',
+      'Salary':'#00897b',
+      'Others':'#546e7a'
+    };
+    const FALLBACK_PALETTE=['#00838f','#e53935','#9e9d24','#1e88e5','#fb8c00','#8e24aa','#43a047','#d81b60','#3949ab','#00acc1','#6d4c41','#546e7a'];
     const DEF_ACC=['Gaji','Tunai','Simpanan'];
     const EN_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
     const MY_DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
-    let yr=new Date().getFullYear(), mo=new Date().getMonth(), isSyncing=false, syncQueued=false;
+    let yr=new Date().getFullYear(), mo=new Date().getMonth(), isSyncing=false, syncQueued=false, editingColorCat='';
+
+    // Dapatkan warna tetap bagi setiap kategori
+    function getCatColorMap(){
+      const saved=JSON.parse(localStorage.getItem(K_CAT_COL)||'{}');
+      return {...DEF_CAT_COLORS, ...saved};
+    }
+    function getCatColor(cat){
+      const key=String(cat||'Others').trim();
+      const map=getCatColorMap();
+      if(map[key]) return map[key];
+      let hash=0;
+      for(let i=0;i<key.length;i++) hash=key.charCodeAt(i)+((hash<<5)-hash);
+      return FALLBACK_PALETTE[Math.abs(hash)%FALLBACK_PALETTE.length];
+    }
+    function setCatColor(cat, hex){
+      if(!cat||!hex) return;
+      const saved=JSON.parse(localStorage.getItem(K_CAT_COL)||'{}');
+      saved[String(cat).trim()]=hex;
+      localStorage.setItem(K_CAT_COL,JSON.stringify(saved));
+    }
+    function pickCatColor(cat){
+      editingColorCat=cat;
+      const inp=document.getElementById('editCatCol');
+      inp.value=getCatColor(cat);
+      inp.click();
+    }
+    function applyCatColor(hex){
+      if(!editingColorCat) return;
+      setCatColor(editingColorCat,hex);
+      editingColorCat='';
+      render();
+    }
 
     function parseDateObj(val){
       if(!val) return null;
@@ -227,7 +289,6 @@
       return h*60+m;
     }
 
-    // Format Key-in: "Hari, Tarikh, Masa" (cth: "Isnin, 21 December 2026, 11:42 PM")
     function formatKeyInFromDate(d){
       const dayName=MY_DAYS[d.getDay()];
       let h=d.getHours();
@@ -315,7 +376,19 @@
         else err.textContent='Gagal menyambung ke pelayan.';
       }
     }
-    function addCat(){const v=document.getElementById('nCat').value.trim();if(!v)return;const l=getCats();if(!l.includes(v)){l.push(v);localStorage.setItem(K_CAT,JSON.stringify(l));}document.getElementById('nCat').value='';render();}
+    function addCat(){
+      const v=document.getElementById('nCat').value.trim();
+      const col=document.getElementById('nCatCol').value;
+      if(!v)return;
+      const l=getCats();
+      if(!l.includes(v)){
+        l.push(v);
+        localStorage.setItem(K_CAT,JSON.stringify(l));
+      }
+      setCatColor(v,col);
+      document.getElementById('nCat').value='';
+      render();
+    }
     function addAcc(){const v=document.getElementById('nAcc').value.trim();if(!v)return;const l=getAccs();if(!l.includes(v)){l.push(v);localStorage.setItem(K_ACC,JSON.stringify(l));}document.getElementById('nAcc').value='';render();}
     function openM(tx=null){
       document.getElementById('tCat').innerHTML=getCats().map(c=>`<option>${c}</option>`).join('');
@@ -533,16 +606,41 @@
       r.readAsText(f);
     }
 
+    // Jana Carta Pai (Donut) guna warna tetap mengikut kategori
+    function renderPieChart(map, tot){
+      const box=document.getElementById('pieBox');
+      const entries=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+      if(!entries.length || tot<=0){
+        box.innerHTML='<p style="font-size:13px;color:var(--mut);margin:0;">Tiada perbelanjaan direkodkan bulan ini.</p>';
+        return;
+      }
+      let accDeg=0;
+      const gradParts=[];
+      const legHtml=entries.map(([cat,val],idx)=>{
+        const color=getCatColor(cat);
+        const pct=val/tot*100;
+        const deg=pct*3.6;
+        const start=accDeg.toFixed(2);
+        accDeg+=deg;
+        const end=(idx===entries.length-1?360:accDeg).toFixed(2);
+        gradParts.push(`${color} ${start}deg ${end}deg`);
+        return `<div class="leg-item"><div style="display:flex;align-items:center;gap:7px;min-width:0;"><span class="leg-dot" style="background:${color};"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#37474f;">${cat}</span></div><div style="text-align:right;white-space:nowrap;flex-shrink:0;"><strong>RM${val.toFixed(2)}</strong> <span style="color:var(--mut);font-size:11px;">(${Math.round(pct)}%)</span></div></div>`;
+      }).join('');
+
+      box.innerHTML=`<div class="pie-wrap"><div class="pie-ring" style="background:conic-gradient(${gradParts.join(',')});"><div class="pie-hole"><span style="font-size:9px;color:var(--mut);">Jumlah</span><strong style="font-size:12px;color:var(--txt);">RM${tot.toFixed(2)}</strong></div></div><div class="pie-leg">${legHtml}</div></div>`;
+    }
+
     function rowHtml(tx){
       const inc=tx.type==='Income';
+      const col=getCatColor(tx.category);
       const dtLabel=tx.time?`${tx.date}, ${tx.time}`:tx.date;
       const kFormatted=formatKeyInDisplay(tx.createdAt||'');
       const kHtml=kFormatted?`<div class="keyin-tag">Key-in: ${kFormatted}</div>`:'';
-      return `<div class="l-row" onclick='openM(${JSON.stringify(tx).replace(/'/g,"&#39;")})'><div class="flex-c" style="align-items:flex-start;"><div class="b-ico"><span class="material-icons">${inc?'arrow_downward':'receipt'}</span></div><div><div style="font-size:14px;font-weight:500;">${tx.note}</div><div style="font-size:11px;color:var(--mut);">${dtLabel} • ${tx.category} (${tx.account||'Gaji'})</div>${kHtml}</div></div><div style="text-align:right;flex-shrink:0;"><div style="font-weight:600;font-size:14px;color:${inc?'var(--grn)':'var(--red)'};">${inc?'+':'-'}RM${tx.amount.toFixed(2)}</div><div style="font-size:11px;color:var(--mut);">${tx.tag||''}</div></div></div>`;
+      return `<div class="l-row" onclick='openM(${JSON.stringify(tx).replace(/'/g,"&#39;")})'><div class="flex-c" style="align-items:flex-start;"><div class="b-ico" style="background:${col}1a;color:${col};"><span class="material-icons">${inc?'arrow_downward':'receipt'}</span></div><div><div style="font-size:14px;font-weight:500;">${tx.note}</div><div style="font-size:11px;color:var(--mut);">${dtLabel} • <span style="color:${col};font-weight:500;">${tx.category}</span> (${tx.account||'Gaji'})</div>${kHtml}</div></div><div style="text-align:right;flex-shrink:0;"><div style="font-weight:600;font-size:14px;color:${inc?'var(--grn)':'var(--red)'};">${inc?'+':'-'}RM${tx.amount.toFixed(2)}</div><div style="font-size:11px;color:var(--mut);">${tx.tag||''}</div></div></div>`;
     }
     function repHtml(elId,map,tot){
       const arr=Object.entries(map).sort((a,b)=>b[1]-a[1]);
-      document.getElementById(elId).innerHTML=arr.length?arr.map(([c,v])=>{const p=tot>0?Math.round(v/tot*100):0;return `<div style="display:flex;justify-content:space-between;font-size:13px;"><span>${c} (${p}%)</span><strong>RM${v.toFixed(2)}</strong></div><div class="prog-t"><div class="prog-f" style="width:${p}%"></div></div>`;}).join(''):'<p style="font-size:13px;color:var(--mut);">Tiada rekod.</p>';
+      document.getElementById(elId).innerHTML=arr.length?arr.map(([c,v])=>{const p=tot>0?Math.round(v/tot*100):0;const col=getCatColor(c);return `<div style="display:flex;justify-content:space-between;font-size:13px;"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="leg-dot" style="background:${col};"></span>${c} (${p}%)</span><strong>RM${v.toFixed(2)}</strong></div><div class="prog-t"><div class="prog-f" style="width:${p}%;background:${col};"></div></div>`;}).join(''):'<p style="font-size:13px;color:var(--mut);">Tiada rekod.</p>';
     }
     function render(){
       const mNames=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
@@ -570,12 +668,13 @@
       });
       const mx=Math.max(...dArr,10), pts=dArr.map((v,i)=>`${(14+i/Math.max(dim-1,1)*292).toFixed(1)},${(116-v/mx*102).toFixed(1)}`).join(' ');
       document.getElementById('chartBox').innerHTML=`<svg style="width:100%;height:145px;" viewBox="0 0 320 145"><line x1="14" y1="116" x2="306" y2="116" stroke="#cfd8dc"/><polyline fill="none" stroke="#c62828" stroke-width="2.2" points="${pts}"/><text x="14" y="136" font-size="10" fill="#757575">1</text><text x="154" y="136" font-size="10" fill="#757575">15</text><text x="294" y="136" font-size="10" fill="#757575">${dim}</text></svg>`;
+      renderPieChart(eC,mE);
       document.getElementById('recList').innerHTML=mTx.length?mTx.slice(0,5).map(rowHtml).join(''):'<p style="font-size:13px;color:var(--mut);">Tiada transaksi bulan ini.</p>';
       const q=(document.getElementById('qTx').value||'').toLowerCase(), fTx=mTx.filter(x=>!q||x.note.toLowerCase().includes(q)||x.category.toLowerCase().includes(q)||(x.tag||'').toLowerCase().includes(q));
       document.getElementById('allList').innerHTML=fTx.length?fTx.map(rowHtml).join(''):'<p style="font-size:13px;color:var(--mut);">Tiada transaksi.</p>';
       repHtml('expRep',eC,mE);repHtml('incRep',iC,mI);
       document.getElementById('accList').innerHTML=Object.entries(aB).map(([a,b])=>`<div class="l-row"><div class="flex-c"><div class="b-ico"><span class="material-icons">account_balance</span></div><strong>${a}</strong></div><strong style="color:${b<0?'var(--red)':'var(--grn)'};">RM${b.toFixed(2)}</strong></div>`).join('');
-      document.getElementById('catBox').innerHTML=getCats().map(c=>`<span class="chip">${c}</span>`).join('');
+      document.getElementById('catBox').innerHTML=getCats().map(c=>`<span class="chip" onclick="pickCatColor('${c.replace(/'/g,"\\'")}')" title="Klik untuk tukar warna"><span class="chip-dot" style="background:${getCatColor(c)};"></span>${c}</span>`).join('');
     }
     window.addEventListener('online',syncNow);window.addEventListener('offline',syncNow);
     document.getElementById('urlIn').value=localStorage.getItem(K_URL)||'';
