@@ -57,7 +57,7 @@
   <div id="lockScreen">
     <span class="material-icons" style="font-size:48px;">account_balance_wallet</span>
     <h2 style="margin:8px 0 4px;">MyPitih</h2>
-    <p style="margin:0; font-size:13px; opacity:.9;">Offline-First + Google Sheets</p>
+    <p style="margin:0; font-size:13px; opacity:.9;">Two-Way Sync + Google Sheets</p>
     <input type="password" id="pinIn" class="pin-in" inputmode="numeric" maxlength="6" placeholder="••••" />
     <button class="btn" onclick="unlock()">Buka Aplikasi</button>
     <p id="pinErr" style="color:#ffebee; font-size:12px; margin-top:10px;"></p>
@@ -65,7 +65,7 @@
 
   <div id="overlay" onclick="tDraw(false)"></div>
   <aside id="drawer">
-    <div class="d-hdr"><h2 style="margin:0;font-size:20px;">MyPitih</h2><p style="margin:4px 0 0;font-size:12px;opacity:.9;">Offline-First + Google Sheets</p></div>
+    <div class="d-hdr"><h2 style="margin:0;font-size:20px;">MyPitih</h2><p style="margin:4px 0 0;font-size:12px;opacity:.9;">Two-Way Sync + Google Sheets</p></div>
     <button class="d-item active" data-v="vOv" onclick="go('vOv','Overview',this)"><span class="material-icons">dashboard</span>Overview</button>
     <button class="d-item" data-v="vAcc" onclick="go('vAcc','Accounts',this)"><span class="material-icons">account_balance_wallet</span>Accounts</button>
     <button class="d-item" data-v="vTx" onclick="go('vTx','Transactions',this)"><span class="material-icons">receipt_long</span>Transactions</button>
@@ -75,6 +75,7 @@
     <button class="d-item" data-v="vSet" onclick="go('vSet','Settings & Categories',this)"><span class="material-icons">settings</span>Settings & Categories</button>
     <button class="d-item" onclick="syncNow();tDraw(false)"><span class="material-icons">sync</span>Sync Sekarang</button>
     <button class="d-item" style="color:var(--red);" onclick="lock()"><span class="material-icons" style="color:var(--red);">lock</span>Kunci Aplikasi</button>
+    <div style="margin-top:auto;padding:16px 20px;font-size:11px;color:var(--mut);">Versi 2.0 (Two-Way Sync)</div>
   </aside>
 
   <header class="top-hdr">
@@ -129,7 +130,7 @@
     <div class="card">
       <div class="c-title"><span>Sandaran & Import Data</span></div>
       <div class="g2"><button class="btn-o" onclick="expJson()">Muat Turun JSON</button><button class="btn-o" onclick="document.getElementById('impF').click()">Import JSON</button></div>
-      <input type="file" id="impF" accept=".json" style="display:none;" onchange="impJson(event)" />
+      <input type="file" id="impF" accept=".json,application/json,text/plain" style="display:none;" onchange="impJson(event)" />
     </div>
   </main>
 
@@ -161,12 +162,16 @@
     const K_TX='mypitih_transactions_v2', K_CAT='mypitih_categories_v1', K_ACC='mypitih_accounts_v1', K_URL='mypitih_script_url', K_PIN='mypitih_verified_pin';
     const DEF_CAT=['Foods','Ahmad Faiq','Ahmad Thaqif','Qaisara Amna','Aufa Aqila','BiDaDaRi SyUrGA','Baiti Jannati','Kereta','Households','Bills and Utilities','Saving','Salary','Others'];
     const DEF_ACC=['Gaji','Tunai','Simpanan'];
-    let yr=new Date().getFullYear(), mo=new Date().getMonth();
+    let yr=new Date().getFullYear(), mo=new Date().getMonth(), isSyncing=false;
 
     const getCats=()=>JSON.parse(localStorage.getItem(K_CAT)||JSON.stringify(DEF_CAT));
     const getAccs=()=>JSON.parse(localStorage.getItem(K_ACC)||JSON.stringify(DEF_ACC));
     const getTxs=()=>JSON.parse(localStorage.getItem(K_TX)||'[]');
-    const setTxs=l=>{localStorage.setItem(K_TX,JSON.stringify(l));render();};
+    const setTxs=l=>{
+      l.sort((a,b)=>b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)));
+      localStorage.setItem(K_TX,JSON.stringify(l));
+      render();
+    };
 
     function tDraw(o){document.getElementById('drawer').classList.toggle('open',o);document.getElementById('overlay').style.display=o?'block':'none';}
     function go(id,t,el){
@@ -229,22 +234,104 @@
       setTxs(l);closeM();syncNow();
     }
     function delTx(){const id=document.getElementById('eId').value;if(id&&confirm('Padam rekod ini?')){setTxs(getTxs().filter(x=>x.id!==id));closeM();}}
+
+    // TWO-WAY SYNC: Push rekod tempatan + Pull semua rekod dari Google Sheets
     async function syncNow(){
       const u=localStorage.getItem(K_URL), pin=localStorage.getItem(K_PIN), inf=document.getElementById('sInfo'), bdg=document.getElementById('sBadge');
       document.getElementById('netPill').textContent=navigator.onLine?'Online':'Offline';
       if(!u){inf.textContent='URL belum ditetapkan.';bdg.textContent='Belum dipaut';return;}
+      if(!pin){inf.textContent='PIN belum ditetapkan.';bdg.textContent='Perlu PIN';return;}
       const l=getTxs(), uns=l.filter(x=>!x.synced);
-      if(!uns.length){inf.textContent='Semua rekod telah disegerakkan ke Google Sheets.';bdg.textContent='✓ Cloud Synced';return;}
-      if(!navigator.onLine){inf.textContent=`${uns.length} rekod menunggu internet.`;bdg.textContent=`⏳ ${uns.length} Pending`;return;}
-      inf.textContent=`Menyegerak ${uns.length} rekod...`;
+      if(!navigator.onLine){inf.textContent=`Offline (${uns.length} rekod menunggu internet).`;bdg.textContent=`⏳ ${uns.length} Pending`;return;}
+      if(isSyncing)return;
+      isSyncing=true;
+      inf.textContent='Menyegerak 2-hala dengan Google Sheets...';
+      bdg.textContent='↻ Syncing...';
       try{
-        const r=await fetch(u,{method:'POST',body:JSON.stringify({pin,records:uns})}), res=await r.json();
-        if(res.status==='success'){const ids=new Set(uns.map(x=>x.id));setTxs(l.map(x=>ids.has(x.id)?{...x,synced:true}:x));inf.textContent='Berjaya disegerakkan ke Google Sheets.';bdg.textContent='✓ Cloud Synced';}
-        else inf.textContent='Ralat pengesahan PIN semasa sync.';
-      }catch(e){inf.textContent='Sync tertangguh (cuba semula nanti).';}
+        // 1. Hantar (Push) rekod baharu tempatan ke Google Sheets
+        if(uns.length>0){
+          const rPost=await fetch(u,{method:'POST',body:JSON.stringify({pin,records:uns})}), resPost=await rPost.json();
+          if(resPost.status!=='success'){
+            inf.textContent='Ralat pengesahan PIN semasa hantar data.';bdg.textContent='⚠ Ralat PIN';isSyncing=false;return;
+          }
+        }
+        // 2. Tarik (Pull) semua rekod terkini dari Google Sheets
+        const rGet=await fetch(`${u}?action=get&pin=${encodeURIComponent(pin)}`), resGet=await rGet.json();
+        if(resGet.status==='success' && Array.isArray(resGet.records)){
+          const merged=new Map();
+          l.forEach(x=>merged.set(String(x.id),{...x,synced:true}));
+          resGet.records.forEach(x=>{
+            if(x.id && x.date && !isNaN(Number(x.amount))){
+              merged.set(String(x.id),{
+                id:String(x.id),
+                date:String(x.date).slice(0,10),
+                type:x.type==='Income'?'Income':'Expense',
+                account:x.account||'Gaji',
+                category:x.category||'Others',
+                tag:x.tag||'',
+                amount:Number(x.amount),
+                note:x.note||x.category||'Transaksi',
+                synced:true
+              });
+            }
+          });
+          const finalList=Array.from(merged.values());
+          setTxs(finalList);
+          // Kemas kini senarai akaun/kategori jika ada yang baharu dari Google Sheets
+          const accSet=new Set(getAccs()), catSet=new Set(getCats());
+          finalList.forEach(x=>{if(x.account)accSet.add(x.account);if(x.category)catSet.add(x.category);});
+          localStorage.setItem(K_ACC,JSON.stringify([...accSet]));
+          localStorage.setItem(K_CAT,JSON.stringify([...catSet]));
+          render();
+          inf.textContent=`Segerak selesai (${finalList.length} rekod jumlah).`;
+          bdg.textContent='✓ Cloud Synced';
+        }else{
+          inf.textContent='Ralat membaca data dari Google Sheets.';bdg.textContent='⚠ Gagal Pull';
+        }
+      }catch(e){
+        inf.textContent='Sync tertangguh (semak sambungan atau versi deployment Apps Script).';
+        bdg.textContent='⚠ Offline/Ralat';
+      }finally{
+        isSyncing=false;
+      }
     }
+
     function expJson(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([localStorage.getItem(K_TX)||'[]'],{type:'application/json'}));a.download=`mypitih-${new Date().toISOString().slice(0,10)}.json`;a.click();}
-    function impJson(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(Array.isArray(d)){setTxs(d);alert(`Berjaya import ${d.length} rekod!`);}}catch{alert('Fail JSON tidak sah.');}};r.readAsText(f);}
+    function impJson(e){
+      const f=e.target.files[0];if(!f)return;
+      const r=new FileReader();
+      r.onload=ev=>{
+        try{
+          const raw=JSON.parse(ev.target.result);
+          const arr=Array.isArray(raw)?raw:(raw.records||raw.transactions||raw.data||[]);
+          if(!Array.isArray(arr)||arr.length===0)throw new Error('Tiada rekod transaksi ditemui dalam fail.');
+          const clean=arr.map((x,i)=>({
+            id:String(x.id||('TX-IMP-'+Date.now()+'-'+i)),
+            date:String(x.date||'').slice(0,10),
+            type:(String(x.type).toLowerCase()==='income')?'Income':'Expense',
+            account:x.account||'Gaji',
+            category:x.category||'Others',
+            tag:x.tag||'',
+            amount:Number(x.amount),
+            note:x.note||x.category||'Import',
+            synced:false
+          })).filter(x=>x.date && !isNaN(x.amount));
+          if(!clean.length)throw new Error('Format tarikh atau jumlah tidak sepadan dengan MyPitih.');
+          const merged=new Map();
+          getTxs().forEach(x=>merged.set(String(x.id),x));
+          clean.forEach(x=>merged.set(String(x.id),x));
+          setTxs(Array.from(merged.values()));
+          alert(`Berjaya import ${clean.length} rekod!`);
+          syncNow();
+        }catch(err){
+          alert('Gagal import JSON: '+err.message);
+        }finally{
+          e.target.value='';
+        }
+      };
+      r.readAsText(f);
+    }
+
     function rowHtml(tx){
       const inc=tx.type==='Income';
       return `<div class="l-row" onclick='openM(${JSON.stringify(tx).replace(/'/g,"&#39;")})'><div class="flex-c"><div class="b-ico"><span class="material-icons">${inc?'arrow_downward':'receipt'}</span></div><div><div style="font-size:14px;font-weight:500;">${tx.note}</div><div style="font-size:11px;color:var(--mut);">${tx.date} • ${tx.category} (${tx.account||'Gaji'})</div></div></div><div style="text-align:right;"><div style="font-weight:600;font-size:14px;color:${inc?'var(--grn)':'var(--red)'};">${inc?'+':'-'}RM${tx.amount.toFixed(2)}</div><div style="font-size:11px;color:var(--mut);">${tx.tag||''}</div></div></div>`;
