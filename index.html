@@ -38,7 +38,7 @@
     .card { background:#fff; border-radius:10px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); margin-bottom:14px; }
     .c-title { font-size:14px; font-weight:600; color:#37474f; margin:0 0 12px; display:flex; justify-content:space-between; align-items:center; }
     .s-row { display:flex; justify-content:space-between; padding:6px 0; font-size:15px; }
-    .l-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #eee; }
+    .l-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #eee; cursor:pointer; }
     .l-row:last-child { border-bottom:none; }
     .b-ico { width:36px; height:36px; border-radius:50%; background:var(--pt); color:var(--p); display:flex; align-items:center; justify-content:center; }
     .prog-t { height:8px; background:#eceff1; border-radius:99px; overflow:hidden; margin:4px 0 12px; }
@@ -75,7 +75,7 @@
     <button class="d-item" data-v="vSet" onclick="go('vSet','Settings & Categories',this)"><span class="material-icons">settings</span>Settings & Categories</button>
     <button class="d-item" onclick="syncNow();tDraw(false)"><span class="material-icons">sync</span>Sync Sekarang</button>
     <button class="d-item" style="color:var(--red);" onclick="lock()"><span class="material-icons" style="color:var(--red);">lock</span>Kunci Aplikasi</button>
-    <div style="margin-top:auto;padding:16px 20px;font-size:11px;color:var(--mut);">Versi 2.0 (Two-Way Sync)</div>
+    <div style="margin-top:auto;padding:16px 20px;font-size:11px;color:var(--mut);">Versi 2.1 (Two-Way Edit & Delete)</div>
   </aside>
 
   <header class="top-hdr">
@@ -159,14 +159,15 @@
 
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-    const K_TX='mypitih_transactions_v2', K_CAT='mypitih_categories_v1', K_ACC='mypitih_accounts_v1', K_URL='mypitih_script_url', K_PIN='mypitih_verified_pin';
+    const K_TX='mypitih_transactions_v2', K_CAT='mypitih_categories_v1', K_ACC='mypitih_accounts_v1', K_URL='mypitih_script_url', K_PIN='mypitih_verified_pin', K_DEL='mypitih_deleted_ids';
     const DEF_CAT=['Foods','Ahmad Faiq','Ahmad Thaqif','Qaisara Amna','Aufa Aqila','BiDaDaRi SyUrGA','Baiti Jannati','Kereta','Households','Bills and Utilities','Saving','Salary','Others'];
     const DEF_ACC=['Gaji','Tunai','Simpanan'];
-    let yr=new Date().getFullYear(), mo=new Date().getMonth(), isSyncing=false;
+    let yr=new Date().getFullYear(), mo=new Date().getMonth(), isSyncing=false, syncQueued=false;
 
     const getCats=()=>JSON.parse(localStorage.getItem(K_CAT)||JSON.stringify(DEF_CAT));
     const getAccs=()=>JSON.parse(localStorage.getItem(K_ACC)||JSON.stringify(DEF_ACC));
     const getTxs=()=>JSON.parse(localStorage.getItem(K_TX)||'[]');
+    const getDels=()=>JSON.parse(localStorage.getItem(K_DEL)||'[]');
     const setTxs=l=>{
       l.sort((a,b)=>b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)));
       localStorage.setItem(K_TX,JSON.stringify(l));
@@ -233,37 +234,59 @@
       l=id?l.map(x=>x.id===id?{...x,date,type,account,category,tag,amount,note,synced:false}:x):[{id:'TX-'+Date.now(),date,type,account,category,tag,amount,note,synced:false},...l];
       setTxs(l);closeM();syncNow();
     }
-    function delTx(){const id=document.getElementById('eId').value;if(id&&confirm('Padam rekod ini?')){setTxs(getTxs().filter(x=>x.id!==id));closeM();}}
+    function delTx(){
+      const id=document.getElementById('eId').value;
+      if(id&&confirm('Padam rekod ini di aplikasi dan Google Sheets?')){
+        const dels=new Set(getDels());
+        dels.add(String(id));
+        localStorage.setItem(K_DEL,JSON.stringify([...dels]));
+        setTxs(getTxs().filter(x=>String(x.id)!==String(id)));
+        closeM();
+        syncNow();
+      }
+    }
 
-    // TWO-WAY SYNC: Push rekod tempatan + Pull semua rekod dari Google Sheets
+    // TWO-WAY SYNC: Push (Tambah, Edit & Padam) + Pull dari Google Sheets
     async function syncNow(){
       const u=localStorage.getItem(K_URL), pin=localStorage.getItem(K_PIN), inf=document.getElementById('sInfo'), bdg=document.getElementById('sBadge');
       document.getElementById('netPill').textContent=navigator.onLine?'Online':'Offline';
       if(!u){inf.textContent='URL belum ditetapkan.';bdg.textContent='Belum dipaut';return;}
       if(!pin){inf.textContent='PIN belum ditetapkan.';bdg.textContent='Perlu PIN';return;}
-      const l=getTxs(), uns=l.filter(x=>!x.synced);
-      if(!navigator.onLine){inf.textContent=`Offline (${uns.length} rekod menunggu internet).`;bdg.textContent=`⏳ ${uns.length} Pending`;return;}
-      if(isSyncing)return;
+      const l=getTxs(), uns=l.filter(x=>!x.synced), dels=getDels();
+      if(!navigator.onLine){
+        const pending=uns.length+dels.length;
+        inf.textContent=`Offline (${pending} perubahan menunggu internet).`;
+        bdg.textContent=`⏳ ${pending} Pending`;
+        return;
+      }
+      if(isSyncing){syncQueued=true;return;}
       isSyncing=true;
-      inf.textContent='Menyegerak 2-hala dengan Google Sheets...';
+      inf.textContent='Menyegerak dengan Google Sheets...';
       bdg.textContent='↻ Syncing...';
       try{
-        // 1. Hantar (Push) rekod baharu tempatan ke Google Sheets
-        if(uns.length>0){
-          const rPost=await fetch(u,{method:'POST',body:JSON.stringify({pin,records:uns})}), resPost=await rPost.json();
+        // 1. Hantar (Push) rekod baharu, suntingan, dan ID yang dipadam ke Google Sheets
+        if(uns.length>0 || dels.length>0){
+          const rPost=await fetch(u,{method:'POST',body:JSON.stringify({pin,records:uns,deletedIds:dels})}), resPost=await rPost.json();
           if(resPost.status!=='success'){
-            inf.textContent='Ralat pengesahan PIN semasa hantar data.';bdg.textContent='⚠ Ralat PIN';isSyncing=false;return;
+            inf.textContent='Ralat pengesahan PIN semasa hantar data.';bdg.textContent='⚠ Ralat PIN';return;
           }
+          localStorage.removeItem(K_DEL);
         }
-        // 2. Tarik (Pull) semua rekod terkini dari Google Sheets
+
+        // 2. Tarik (Pull) senarai muktamad terkini dari Google Sheets
         const rGet=await fetch(`${u}?action=get&pin=${encodeURIComponent(pin)}`), resGet=await rGet.json();
         if(resGet.status==='success' && Array.isArray(resGet.records)){
+          const latestTxs=getTxs();
+          const stillUnsynced=latestTxs.filter(x=>!x.synced);
+          const stillDeleted=new Set(getDels().map(String));
           const merged=new Map();
-          l.forEach(x=>merged.set(String(x.id),{...x,synced:true}));
+
+          // Rekod dari Google Sheets sebagai sumber kebenaran utama
           resGet.records.forEach(x=>{
-            if(x.id && x.date && !isNaN(Number(x.amount))){
-              merged.set(String(x.id),{
-                id:String(x.id),
+            const idStr=String(x.id);
+            if(idStr && !stillDeleted.has(idStr) && x.date && !isNaN(Number(x.amount))){
+              merged.set(idStr,{
+                id:idStr,
                 date:String(x.date).slice(0,10),
                 type:x.type==='Income'?'Income':'Expense',
                 account:x.account||'Gaji',
@@ -275,14 +298,21 @@
               });
             }
           });
+
+          // Kekalkan sebarang perubahan tempatan yang dibuat semasa proses sync sedang berjalan
+          stillUnsynced.forEach(x=>{
+            if(!stillDeleted.has(String(x.id))) merged.set(String(x.id),x);
+          });
+
           const finalList=Array.from(merged.values());
           setTxs(finalList);
-          // Kemas kini senarai akaun/kategori jika ada yang baharu dari Google Sheets
+
           const accSet=new Set(getAccs()), catSet=new Set(getCats());
           finalList.forEach(x=>{if(x.account)accSet.add(x.account);if(x.category)catSet.add(x.category);});
           localStorage.setItem(K_ACC,JSON.stringify([...accSet]));
           localStorage.setItem(K_CAT,JSON.stringify([...catSet]));
           render();
+
           inf.textContent=`Segerak selesai (${finalList.length} rekod jumlah).`;
           bdg.textContent='✓ Cloud Synced';
         }else{
@@ -293,6 +323,7 @@
         bdg.textContent='⚠ Offline/Ralat';
       }finally{
         isSyncing=false;
+        if(syncQueued){syncQueued=false;syncNow();}
       }
     }
 
