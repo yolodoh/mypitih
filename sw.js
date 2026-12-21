@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mypitih-cache-v4';
+const CACHE_NAME = 'mypitih-cache-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
