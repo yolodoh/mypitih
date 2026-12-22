@@ -71,7 +71,28 @@
     .s-row { display:flex; justify-content:space-between; padding:6px 0; font-size:15px; font-variant-numeric:tabular-nums; }
     .l-row { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; min-height:56px; padding:12px 0; border-bottom:1px solid #ECEFF1; cursor:pointer; }
     .l-row:last-child { border-bottom:none; }
-    .b-ico { width:40px; height:40px; border-radius:50%; background:var(--pt); color:var(--pd); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
+
+    /* Badge Outline Hari + Tarikh Mengikut Kategori */
+    .b-ico {
+      width:46px;
+      height:46px;
+      border-radius:50%;
+      border:2px solid var(--p);
+      background:#fff;
+      color:var(--pd);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+      margin-top:2px;
+      line-height:1.08;
+      font-variant-numeric:tabular-nums;
+    }
+    .b-ico .d-day { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.3px; }
+    .b-ico .d-num { font-size:14px; font-weight:800; color:#1C262B; }
+    .b-ico.acc-ico { border-color:transparent; background:var(--pt); color:var(--pd); }
+
     .prog-t { height:9px; background:#ECEFF1; border-radius:99px; overflow:hidden; margin:5px 0 14px; }
     .prog-f { height:100%; background:var(--p); }
 
@@ -180,8 +201,7 @@
       #vOv .l-row > .flex-c { flex: 1; min-width: 0; }
       #vOv .l-row > .flex-c > div:last-child { flex: 1; min-width: 0; }
       #vOv .l-row > .flex-c > div:last-child > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      #vOv .b-ico { width: 38px; height: 38px; }
-      #vOv .b-ico .material-icons { font-size: 20px; }
+      #vOv .b-ico { width: 44px; height: 44px; }
       #vOv .keyin-tag { display: block; font-size: 12px; }
 
       .fab { width: 58px; height: 58px; right: 16px; bottom: 18px; }
@@ -212,7 +232,7 @@
     <button class="d-item" data-v="vSet" onclick="go('vSet','Settings & Categories',this)"><span class="material-icons">settings</span>Settings & Categories</button>
     <button class="d-item" onclick="syncNow();tDraw(false)"><span class="material-icons">sync</span>Sync Sekarang</button>
     <button class="d-item" style="color:var(--red);" onclick="lock()"><span class="material-icons" style="color:var(--red);">lock</span>Kunci Aplikasi</button>
-    <div style="margin-top:auto;padding:16px 20px;font-size:12px;color:var(--mut);">Versi 3.16 (Back Guard)</div>
+    <div style="margin-top:auto;padding:16px 20px;font-size:12px;color:var(--mut);">Versi 3.17 (Date Ring)</div>
   </aside>
 
   <header class="top-hdr">
@@ -357,6 +377,7 @@
     const FALLBACK_PALETTE=['#00A19C','#E53935','#007A76','#1E88E5','#FB8C00','#8E24AA','#43A047','#D81B60','#3949AB','#00ACC1','#6D4C41','#546E7A'];
     const DEF_ACC=['Gaji','Tunai','Simpanan'];
     const EN_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const EN_SHORT_DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     const MY_DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
     let yr=new Date().getFullYear(), mo=new Date().getMonth(), isSyncing=false, syncQueued=false, modalCatOrig='';
 
@@ -770,9 +791,29 @@
     }
 
     function rowHtml(tx){
-      const inc=tx.type==='Income',col=getCatColor(tx.category),dtLabel=tx.time?`${tx.date}, ${tx.time}`:tx.date,kFormatted=formatKeyInDisplay(tx.createdAt||'');
+      const inc=tx.type==='Income',col=getCatColor(tx.category),dObj=parseDateObj(tx.date);
+      const dayLbl=dObj?EN_SHORT_DAYS[dObj.getDay()]:(inc?'IN':'TX');
+      const numLbl=dObj?String(dObj.getDate()):'';
+      const timePrefix=tx.time?`${tx.time} • `:'';
+      const kFormatted=formatKeyInDisplay(tx.createdAt||'');
       const kHtml=kFormatted?`<div class="keyin-tag">Key-in: ${kFormatted}</div>`:'';
-      return `<div class="l-row" onclick='openM(${JSON.stringify(tx).replace(/'/g,"&#39;")})'><div class="flex-c" style="align-items:flex-start;"><div class="b-ico" style="background:${col}1a;color:${col};"><span class="material-icons">${inc?'arrow_downward':'receipt'}</span></div><div><div style="font-size:15px;font-weight:600;color:#1C262B;">${tx.note}</div><div style="font-size:12px;color:var(--mut);margin-top:2px;">${dtLabel} • <span style="color:${col};font-weight:600;">${tx.category}</span> (${tx.account||'Gaji'})</div>${kHtml}</div></div><div style="text-align:right;flex-shrink:0;"><div style="font-weight:700;font-size:15px;color:${inc?'var(--grn)':'var(--red)'};font-variant-numeric:tabular-nums;">${inc?'+':'-'}RM${tx.amount.toFixed(2)}</div><div style="font-size:12px;color:var(--mut);margin-top:2px;">${tx.tag||''}</div></div></div>`;
+      return `<div class="l-row" onclick='openM(${JSON.stringify(tx).replace(/'/g,"&#39;")})'>
+        <div class="flex-c" style="align-items:flex-start;">
+          <div class="b-ico" style="border-color:${col};color:${col};background:${col}0d;">
+            <span class="d-day">${dayLbl}</span>
+            <span class="d-num">${numLbl}</span>
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:600;color:#1C262B;">${tx.note}</div>
+            <div style="font-size:12px;color:var(--mut);margin-top:2px;">${timePrefix}<span style="color:${col};font-weight:600;">${tx.category}</span> (${tx.account||'Gaji'})</div>
+            ${kHtml}
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-weight:700;font-size:15px;color:${inc?'var(--grn)':'var(--red)'};font-variant-numeric:tabular-nums;">${inc?'+':'-'}RM${tx.amount.toFixed(2)}</div>
+          <div style="font-size:12px;color:var(--mut);margin-top:2px;">${tx.tag||''}</div>
+        </div>
+      </div>`;
     }
     function repHtml(elId,map,tot){
       const arr=Object.entries(map).sort((a,b)=>b[1]-a[1]);
@@ -796,7 +837,7 @@
       const q=(document.getElementById('qTx').value||'').toLowerCase(),fTx=mTx.filter(x=>!q||x.note.toLowerCase().includes(q)||x.category.toLowerCase().includes(q)||(x.tag||'').toLowerCase().includes(q));
       document.getElementById('allList').innerHTML=fTx.length?fTx.map(rowHtml).join(''):'<p style="font-size:14px;color:var(--mut);">Tiada transaksi.</p>';
       repHtml('expRep',eC,mE);repHtml('incRep',iC,mI);
-      document.getElementById('accList').innerHTML=Object.entries(aB).map(([a,b])=>`<div class="l-row"><div class="flex-c"><div class="b-ico"><span class="material-icons">account_balance</span></div><strong style="font-size:15px;">${a}</strong></div><strong style="font-size:15px;color:${b<0?'var(--red)':'var(--grn)'};">RM${b.toFixed(2)}</strong></div>`).join('');
+      document.getElementById('accList').innerHTML=Object.entries(aB).map(([a,b])=>`<div class="l-row"><div class="flex-c"><div class="b-ico acc-ico"><span class="material-icons">account_balance</span></div><strong style="font-size:15px;">${a}</strong></div><strong style="font-size:15px;color:${b<0?'var(--red)':'var(--grn)'};">RM${b.toFixed(2)}</strong></div>`).join('');
       document.getElementById('catBox').innerHTML=getCats().map(c=>{const esc=c.replace(/'/g,"\\'");return `<div class="cat-row" onclick="openCatModal('${esc}')"><div class="cat-name"><span class="chip-dot" style="background:${getCatColor(c)};"></span><span>${c}</span></div><span class="material-icons" style="color:#78909C;font-size:20px;">chevron_right</span></div>`;}).join('');
     }
     window.addEventListener('online',syncNow);window.addEventListener('offline',syncNow);
