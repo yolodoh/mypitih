@@ -68,13 +68,67 @@
     .keyin-tag { font-size:11px; color:var(--p); margin-top:2px; }
     .leg-dot { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
 
-    .pie-solo { display:flex; justify-content:center; align-items:center; width:100%; padding:6px 0; }
-    .pie-svg-wrap { position:relative; width:min(62vw, 240px); aspect-ratio:1 / 1; display:flex; align-items:center; justify-content:center; }
-    .pie-svg-wrap svg { width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
-    .pie-seg { fill:none; stroke-width:32; cursor:pointer; transition:opacity .15s, stroke-width .15s; }
-    .pie-seg.dim { opacity:.35; }
-    .pie-seg.active { stroke-width:38; }
-    .pie-center { position:absolute; inset:24%; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none; gap:2px; }
+    /* Treemap Interaktif */
+    .tm-wrap { display:flex; flex-direction:column; gap:10px; width:100%; }
+    .tm-board {
+      position:relative;
+      width:100%;
+      height:220px;
+      border-radius:10px;
+      overflow:hidden;
+      background:#eceff1;
+    }
+    .tm-tile {
+      position:absolute;
+      border:1.5px solid #fff;
+      border-radius:6px;
+      color:#fff;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:6px;
+      cursor:pointer;
+      user-select:none;
+      transition:opacity .15s, transform .15s, box-shadow .15s;
+      overflow:hidden;
+    }
+    .tm-tile.dim { opacity:.42; }
+    .tm-tile.active {
+      z-index:3;
+      box-shadow:inset 0 0 0 2.5px #fff, 0 4px 12px rgba(0,0,0,.25);
+    }
+    .tm-lbl {
+      font-size:11px;
+      font-weight:600;
+      line-height:1.2;
+      max-width:100%;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      text-shadow:0 1px 2px rgba(0,0,0,.35);
+    }
+    .tm-sub {
+      font-size:10px;
+      opacity:.92;
+      margin-top:2px;
+      white-space:nowrap;
+      text-shadow:0 1px 2px rgba(0,0,0,.35);
+    }
+    .tm-info {
+      min-height:40px;
+      padding:8px 12px;
+      border-radius:8px;
+      background:#f4f7f8;
+      border-left:4px solid var(--p);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-size:12.5px;
+      font-variant-numeric:tabular-nums;
+    }
 
     @media (min-width: 1024px) {
       body { padding-bottom: 32px; background: #eaf0f2; }
@@ -93,7 +147,7 @@
       }
       .ov-col { display: flex; flex-direction: column; gap: 20px; }
       .ov-body .card { margin-bottom: 0; border-radius: 14px; padding: 20px; }
-      .pie-svg-wrap { width: 256px; }
+      .tm-board { height: 250px; }
 
       .view:not(#vOv) { max-width: 960px; padding: 24px; }
       .view:not(#vOv) .card { border-radius: 14px; padding: 20px; }
@@ -163,6 +217,7 @@
 
       #vOv #pieBox,
       #vOv #recList { width: 100%; overflow: visible; }
+      .tm-board { height: 205px; }
 
       #vOv .l-row { padding: 9px 0; width: 100%; min-width: 0; }
       #vOv .l-row > .flex-c { flex: 1; min-width: 0; }
@@ -204,7 +259,7 @@
     <button class="d-item" data-v="vSet" onclick="go('vSet','Settings & Categories',this)"><span class="material-icons">settings</span>Settings & Categories</button>
     <button class="d-item" onclick="syncNow();tDraw(false)"><span class="material-icons">sync</span>Sync Sekarang</button>
     <button class="d-item" style="color:var(--red);" onclick="lock()"><span class="material-icons" style="color:var(--red);">lock</span>Kunci Aplikasi</button>
-    <div style="margin-top:auto;padding:16px 20px;font-size:11px;color:var(--mut);">Versi 3.8 (Desktop + Mobile)</div>
+    <div style="margin-top:auto;padding:16px 20px;font-size:11px;color:var(--mut);">Versi 3.9 (Treemap Mobile)</div>
   </aside>
 
   <header class="top-hdr">
@@ -556,7 +611,53 @@
         }catch(err){alert('Gagal import JSON: '+err.message);}finally{e.target.value='';}
       };r.readAsText(f);
     }
-    function renderPieChart(map, tot){
+
+    function layoutTreemap(items, x, y, w, h) {
+      if (!items.length || w <= 0 || h <= 0) return [];
+      if (items.length === 1) return [{ ...items[0], x, y, w, h }];
+
+      const total = items.reduce((s, it) => s + it.val, 0);
+      if (total <= 0) return [];
+
+      let sum = 0;
+      let splitIdx = 0;
+      let bestRatio = Infinity;
+
+      for (let i = 0; i < items.length - 1; i++) {
+        sum += items[i].val;
+        const frac = sum / total;
+        const r1 = w >= h ? (w * frac) / h : (h * frac) / w;
+        const r2 = w >= h ? h / (w * frac) : w / (h * frac);
+        const ratio = Math.max(r1, r2);
+        if (ratio <= bestRatio) {
+          bestRatio = ratio;
+          splitIdx = i;
+        } else {
+          break;
+        }
+      }
+
+      const left = items.slice(0, splitIdx + 1);
+      const right = items.slice(splitIdx + 1);
+      const leftSum = left.reduce((s, it) => s + it.val, 0);
+      const ratio = leftSum / total;
+
+      if (w >= h) {
+        const lw = w * ratio;
+        return [
+          ...layoutTreemap(left, x, y, lw, h),
+          ...layoutTreemap(right, x + lw, y, w - lw, h)
+        ];
+      } else {
+        const lh = h * ratio;
+        return [
+          ...layoutTreemap(left, x, y, w, lh),
+          ...layoutTreemap(right, x, y + lh, w, h - lh)
+        ];
+      }
+    }
+
+    function renderPieChart(map, tot) {
       const box = document.getElementById('pieBox');
       const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
       if (!entries.length || tot <= 0) {
@@ -564,52 +665,72 @@
         return;
       }
 
-      const r = 74;
-      const circ = 2 * Math.PI * r;
-      let offset = 0;
+      const items = entries.map(([cat, val]) => ({
+        cat,
+        val,
+        pct: Math.round((val / tot) * 100),
+        col: getCatColor(cat)
+      }));
 
-      const segs = entries.map(([cat, val], idx) => {
-        const color = getCatColor(cat);
-        const ratio = val / tot;
-        const pct = Math.round(ratio * 100);
-        const len = ratio * circ;
-        const safeCat = String(cat).replace(/"/g, '&quot;');
-        const el = `<circle class="pie-seg" data-idx="${idx}" data-cat="${safeCat}" data-amt="${val.toFixed(2)}" data-pct="${pct}" data-col="${color}" cx="110" cy="110" r="${r}" stroke="${color}" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" onclick="selectPieSeg(this)"></circle>`;
-        offset += len;
-        return el;
+      const rects = layoutTreemap(items, 0, 0, 100, 100);
+      const tilesHtml = rects.map((r, i) => {
+        const showSub = r.w >= 18 && r.h >= 24;
+        const showLbl = r.w >= 12 && r.h >= 16;
+        const safeCat = String(r.cat).replace(/"/g, '&quot;');
+        return `
+          <div class="tm-tile"
+            data-idx="${i}"
+            data-cat="${safeCat}"
+            data-amt="${r.val.toFixed(2)}"
+            data-pct="${r.pct}"
+            data-col="${r.col}"
+            style="left:${r.x.toFixed(2)}%;top:${r.y.toFixed(2)}%;width:${r.w.toFixed(2)}%;height:${r.h.toFixed(2)}%;background:${r.col};"
+            onclick="selectTreemapTile(this)">
+            ${showLbl ? `<div class="tm-lbl">${r.cat}</div>` : ''}
+            ${showSub ? `<div class="tm-sub">${r.pct}%</div>` : ''}
+          </div>`;
       }).join('');
 
       box.innerHTML = `
-        <div class="pie-solo">
-          <div class="pie-svg-wrap">
-            <svg viewBox="0 0 220 220" aria-label="Carta pai perbelanjaan">${segs}</svg>
-            <div id="pieCenter" class="pie-center" data-tot="${tot.toFixed(2)}">
-              <span style="font-size:11px;color:var(--mut);">Jumlah</span>
-              <strong style="font-size:16px;color:var(--txt);">RM${tot.toFixed(2)}</strong>
-            </div>
+        <div class="tm-wrap">
+          <div class="tm-board">${tilesHtml}</div>
+          <div id="tmInfo" class="tm-info">
+            <span style="color:var(--mut);">Sentuh petak untuk lihat kategori, RM &amp; %</span>
+            <strong>RM${tot.toFixed(2)}</strong>
           </div>
         </div>`;
     }
-    function selectPieSeg(target){
+
+    function selectTreemapTile(target) {
       const box = document.getElementById('pieBox');
-      const center = document.getElementById('pieCenter');
+      const info = document.getElementById('tmInfo');
       const wasActive = target.classList.contains('active');
 
-      box.querySelectorAll('.pie-seg').forEach(s => {
-        s.classList.remove('active', 'dim');
-        if (!wasActive && s !== target) s.classList.add('dim');
+      box.querySelectorAll('.tm-tile').forEach(t => {
+        t.classList.remove('active', 'dim');
+        if (!wasActive && t !== target) t.classList.add('dim');
       });
 
       if (wasActive) {
-        const tot = center.dataset.tot || '0.00';
-        center.innerHTML = `<span style="font-size:11px;color:var(--mut);">Jumlah</span><strong style="font-size:16px;color:var(--txt);">RM${tot}</strong>`;
+        const hExp = document.getElementById('hExp')?.textContent || 'RM0.00';
+        info.style.borderLeftColor = 'var(--p)';
+        info.innerHTML = `<span style="color:var(--mut);">Sentuh petak untuk lihat kategori, RM &amp; %</span><strong>${hExp}</strong>`;
         return;
       }
 
       target.classList.add('active');
       const { cat, amt, pct, col } = target.dataset;
-      center.innerHTML = `<span style="font-size:11px;font-weight:600;color:${col};max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cat}</span><strong style="font-size:15px;color:var(--txt);">RM${amt}</strong><span style="font-size:11px;color:var(--mut);">${pct}%</span>`;
+      info.style.borderLeftColor = col;
+      info.innerHTML = `
+        <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+          <span class="leg-dot" style="background:${col};"></span>
+          <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${cat}</strong>
+        </div>
+        <div style="white-space:nowrap;">
+          <strong>RM${amt}</strong> <span style="color:var(--p);font-weight:600;">(${pct}%)</span>
+        </div>`;
     }
+
     function rowHtml(tx){
       const inc=tx.type==='Income',col=getCatColor(tx.category),dtLabel=tx.time?`${tx.date}, ${tx.time}`:tx.date,kFormatted=formatKeyInDisplay(tx.createdAt||'');
       const kHtml=kFormatted?`<div class="keyin-tag">Key-in: ${kFormatted}</div>`:'';
