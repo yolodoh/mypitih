@@ -76,24 +76,8 @@
     .prog-f { height:100%; background:var(--p); }
 
     /* Grid Kategori 2 Lajur (Mesra Ibu Jari) */
-    #catBox {
-      display:grid;
-      grid-template-columns:repeat(2, minmax(0, 1fr));
-      gap:10px;
-      margin-top:14px !important;
-    }
-    .cat-row {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:6px;
-      min-height:48px;
-      padding:10px 12px;
-      border:1.5px solid #E0E7EA;
-      border-radius:10px;
-      background:#FAFCFD;
-      cursor:pointer;
-    }
+    #catBox { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:14px !important; }
+    .cat-row { display:flex; justify-content:space-between; align-items:center; gap:6px; min-height:48px; padding:10px 12px; border:1.5px solid #E0E7EA; border-radius:10px; background:#FAFCFD; cursor:pointer; }
     .cat-row:hover { background:var(--pt); border-color:var(--p); }
     .cat-name { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:600; color:#263238; min-width:0; }
     .cat-name span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -135,6 +119,15 @@
     .sb-chip { width:28px; height:28px; border-radius:8px; border:2px solid transparent; cursor:pointer; padding:0; transition:transform .12s, opacity .15s, border-color .12s; }
     .sb-chip.active { border-color:#1C262B; transform:scale(1.1); }
     .sb-info { min-height:46px; padding:10px 13px; border-radius:10px; background:#F4F8F8; border-left:4px solid var(--p); display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px; font-variant-numeric:tabular-nums; }
+
+    /* Toast Back Exit */
+    #backToast {
+      position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(14px);
+      background:rgba(28,38,43,.94); color:#fff; padding:10px 16px; border-radius:999px;
+      font-size:13.5px; font-weight:600; z-index:9600; opacity:0; pointer-events:none;
+      transition:opacity .2s, transform .2s; white-space:nowrap; box-shadow:0 6px 18px rgba(0,0,0,.24);
+    }
+    #backToast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
     @media (max-width:420px) { .tx-r1 { grid-template-columns:52px minmax(0,1fr) 118px; gap:7px; } }
 
@@ -219,7 +212,7 @@
     <button class="d-item" data-v="vSet" onclick="go('vSet','Settings & Categories',this)"><span class="material-icons">settings</span>Settings & Categories</button>
     <button class="d-item" onclick="syncNow();tDraw(false)"><span class="material-icons">sync</span>Sync Sekarang</button>
     <button class="d-item" style="color:var(--red);" onclick="lock()"><span class="material-icons" style="color:var(--red);">lock</span>Kunci Aplikasi</button>
-    <div style="margin-top:auto;padding:16px 20px;font-size:12px;color:var(--mut);">Versi 3.15 (Petronas Emerald)</div>
+    <div style="margin-top:auto;padding:16px 20px;font-size:12px;color:var(--mut);">Versi 3.16 (Back Guard)</div>
   </aside>
 
   <header class="top-hdr">
@@ -350,6 +343,8 @@
     </div>
   </div>
 
+  <div id="backToast" role="status" aria-live="polite">Tekan Back sekali lagi untuk keluar</div>
+
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
     const K_TX='mypitih_transactions_v2', K_CAT='mypitih_categories_v1', K_DEL_CAT='mypitih_deleted_categories_v1', K_CAT_COL='mypitih_category_colors_v1', K_ACC='mypitih_accounts_v1', K_URL='mypitih_script_url', K_PIN='mypitih_verified_pin', K_DEL='mypitih_deleted_ids', K_KEYIN='mypitih_keyin_log_v1';
@@ -364,6 +359,72 @@
     const EN_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
     const MY_DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
     let yr=new Date().getFullYear(), mo=new Date().getMonth(), isSyncing=false, syncQueued=false, modalCatOrig='';
+
+    /* Back Guard: Overview dahulu, kemudian 2x back untuk keluar */
+    let isHandlingPopState = false;
+    let lastOvBackAt = 0;
+    let toastTimer = null;
+
+    function showBackToast(msg) {
+      const el = document.getElementById('backToast');
+      if (!el) return;
+      el.textContent = msg || 'Tekan Back sekali lagi untuk keluar';
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function currentViewId() {
+      return document.querySelector('.view.active')?.id || 'vOv';
+    }
+
+    function pushNavGuard(viewId) {
+      if (isHandlingPopState) return;
+      try {
+        history.pushState({ mypitihGuard: true, view: viewId || currentViewId() }, '', location.href);
+      } catch (_) {}
+    }
+
+    window.addEventListener('popstate', () => {
+      if (document.getElementById('lockScreen')?.style.display !== 'none') return;
+      isHandlingPopState = true;
+      try {
+        if (document.getElementById('catModal')?.style.display === 'flex') {
+          closeCatModal();
+          pushNavGuard();
+          return;
+        }
+        if (document.getElementById('txModal')?.style.display === 'flex') {
+          closeM();
+          pushNavGuard();
+          return;
+        }
+        if (document.getElementById('drawer')?.classList.contains('open')) {
+          tDraw(false);
+          pushNavGuard();
+          return;
+        }
+        const activeView = currentViewId();
+        if (activeView !== 'vOv') {
+          lastOvBackAt = 0;
+          go('vOv', 'Overview');
+          pushNavGuard('vOv');
+          return;
+        }
+
+        const now = Date.now();
+        if (now - lastOvBackAt <= 2500) {
+          lastOvBackAt = 0;
+          history.back();
+          return;
+        }
+        lastOvBackAt = now;
+        pushNavGuard('vOv');
+        showBackToast('Tekan Back sekali lagi untuk keluar');
+      } finally {
+        setTimeout(() => { isHandlingPopState = false; }, 60);
+      }
+    });
 
     const getDelCats=()=>new Set(JSON.parse(localStorage.getItem(K_DEL_CAT)||'[]'));
     const saveDelCats=set=>localStorage.setItem(K_DEL_CAT,JSON.stringify([...set]));
@@ -389,6 +450,7 @@
       document.getElementById('mCatHex').textContent=col.toUpperCase();
       document.getElementById('mCatCol').oninput=e=>{document.getElementById('mCatHex').textContent=e.target.value.toUpperCase();};
       document.getElementById('catModal').style.display='flex';
+      pushNavGuard(currentViewId());
     }
     function closeCatModal(){modalCatOrig='';document.getElementById('catModal').style.display='none';}
     function saveCatFromModal(){
@@ -479,13 +541,20 @@
       });
       localStorage.setItem(K_TX,JSON.stringify(l)); render();
     };
-    function tDraw(o){document.getElementById('drawer').classList.toggle('open',o);document.getElementById('overlay').style.display=o?'block':'none';}
+    function tDraw(o){
+      document.getElementById('drawer').classList.toggle('open',o);
+      document.getElementById('overlay').style.display=o?'block':'none';
+      if(o)pushNavGuard(currentViewId());
+    }
     function go(id,t,el){
+      const prev=currentViewId();
       document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
       document.getElementById(id).classList.add('active'); document.getElementById('pTitle').textContent=t;
       document.body.classList.toggle('ov-lock',id==='vOv');
       document.querySelectorAll('.d-item').forEach(b=>b.classList.remove('active'));
       (el||document.querySelector(`.d-item[data-v="${id}"]`))?.classList.add('active'); tDraw(false);
+      if(id==='vOv')lastOvBackAt=0;
+      if(id!=='vOv'&&prev!==id)pushNavGuard(id);
     }
     function chM(d){mo+=d;if(mo<0){mo=11;yr--;}if(mo>11){mo=0;yr++;}render();}
     function saveUrl(){localStorage.setItem(K_URL,document.getElementById('urlIn').value.trim());const p=prompt('Masukkan PIN Apps Script anda (cth: 123456):',localStorage.getItem(K_PIN)||'123456');if(p)localStorage.setItem(K_PIN,p.trim());syncNow();}
@@ -493,10 +562,17 @@
     async function unlock(){
       const pin=document.getElementById('pinIn').value.trim(),err=document.getElementById('pinErr'),u=localStorage.getItem(K_URL);
       if(!pin){err.textContent='Masukkan PIN.';return;}
-      if(!u){localStorage.setItem(K_PIN,pin);document.getElementById('lockScreen').style.display='none';go('vSet','Settings & Categories');return;}
+      if(!u){localStorage.setItem(K_PIN,pin);document.getElementById('lockScreen').style.display='none';go('vSet','Settings & Categories');pushNavGuard('vSet');return;}
       err.textContent='Mengesahkan PIN...';
-      try{const r=await fetch(`${u}?action=verify&pin=${encodeURIComponent(pin)}`),d=await r.json();if(d.valid){localStorage.setItem(K_PIN,pin);document.getElementById('lockScreen').style.display='none';err.textContent='';syncNow();}else err.textContent='PIN tidak sah!';}
-      catch(e){if(localStorage.getItem(K_PIN)===pin)document.getElementById('lockScreen').style.display='none';else err.textContent='Gagal menyambung ke pelayan.';}
+      try{
+        const r=await fetch(`${u}?action=verify&pin=${encodeURIComponent(pin)}`),d=await r.json();
+        if(d.valid){localStorage.setItem(K_PIN,pin);document.getElementById('lockScreen').style.display='none';err.textContent='';lastOvBackAt=0;pushNavGuard('vOv');syncNow();}
+        else err.textContent='PIN tidak sah!';
+      }
+      catch(e){
+        if(localStorage.getItem(K_PIN)===pin){document.getElementById('lockScreen').style.display='none';lastOvBackAt=0;pushNavGuard('vOv');}
+        else err.textContent='Gagal menyambung ke pelayan.';
+      }
     }
     function addCat(){
       const v=document.getElementById('nCat').value.trim(),col=document.getElementById('nCatCol').value;
@@ -553,6 +629,7 @@
         document.getElementById('tTime').value=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`; document.getElementById('tAmt').value=''; document.getElementById('tNote').value='';
         document.getElementById('delBtn').style.display='none'; meta.style.display='none';
       }
+      pushNavGuard(currentViewId());
     }
     const closeM=()=>document.getElementById('txModal').style.display='none';
     function saveTx(){
@@ -724,7 +801,7 @@
     }
     window.addEventListener('online',syncNow);window.addEventListener('offline',syncNow);
     document.getElementById('urlIn').value=localStorage.getItem(K_URL)||'';
-    setTxs(getTxs());syncNow();
+    setTxs(getTxs());pushNavGuard('vOv');syncNow();
   </script>
 </body>
 </html>
