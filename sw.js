@@ -1,64 +1,14 @@
-const CACHE_NAME = 'mypitih-v3';
-const STATIC_ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  const url = new URL(request.url);
-
-  // Jangan cache panggilan Google Apps Script / API luaran
-  if (url.hostname.includes('script.google.com') || request.method !== 'GET') {
-    return;
+const CACHE_NAME = 'mypitih-cache-v3.1';
+const CORE_ASSETS = ['./', './index.html', './manifest.json'];
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE_NAME).then(async c => { for (const a of CORE_ASSETS) { try { const r = await fetch(a, { cache: 'no-store' }); if (r.ok) await c.put(a, r); } catch (_) {} } })); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+async function fetchWithTimeout(req, ms = 3000) { const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms); try { const r = await fetch(req, { cache: 'no-store', signal: ctrl.signal }); clearTimeout(t); return r; } catch (err) { clearTimeout(t); throw err; } }
+self.addEventListener('fetch', e => {
+  const req = e.request; if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.hostname.includes('script.google.com') || url.hostname.includes('script.googleusercontent.com')) return;
+  if (url.origin === self.location.origin) {
+    e.respondWith(fetchWithTimeout(req, 3000).then(r => { if (r && r.ok) { const cp = r.clone(); caches.open(CACHE_NAME).then(c => c.put(req, cp)); } return r; }).catch(async () => (await caches.match(req)) || (req.mode === 'navigate' ? await caches.match('./index.html') : new Response('Offline', { status: 503 }))); return;
   }
-
-  // HTML: Network-first supaya UI baru cepat sampai selepas deploy
-  if (request.mode === 'navigate' || request.destination === 'document') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          return response;
-        })
-        .catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-
-  // Aset statik: Cache-first dengan fallback rangkaian
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (response && response.status === 200) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
-  );
+  e.respondWith(caches.match(req).then(cached => cached || fetchWithTimeout(req, 4000).then(r => { if (r && (r.ok || r.type === 'opaque')) { const cp = r.clone(); caches.open(CACHE_NAME).then(c => c.put(req, cp)); } return r; }).catch(() => new Response('', { status: 503 }))));
 });
