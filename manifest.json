@@ -10,22 +10,16 @@
   "theme_color": "#00838f",
   "icons": [
     {
-      "src": "./MyPitih%20icon.jpeg",
+      "src": "./MyPitihicon.jpeg",
       "sizes": "192x192",
       "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "./MyPitih%20icon.jpeg",
+      "src": "./MyPitihicon.jpeg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any"
-    },
-    {
-      "src": "./MyPitih%20icon.jpeg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "maskable"
     }
   ]
 }
