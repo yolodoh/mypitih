@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mypitih-cache-v3.12';
+const CACHE_NAME = 'mypitih-cache-v3.13';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
