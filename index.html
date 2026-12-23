@@ -232,7 +232,7 @@
     <button class="d-item" data-v="vSet" onclick="go('vSet','Settings & Categories',this)"><span class="material-icons">settings</span>Settings & Categories</button>
     <button class="d-item" onclick="syncNow();tDraw(false)"><span class="material-icons">sync</span>Sync Sekarang</button>
     <button class="d-item" style="color:var(--red);" onclick="lock()"><span class="material-icons" style="color:var(--red);">lock</span>Kunci Aplikasi</button>
-    <div style="margin-top:auto;padding:16px 20px;font-size:12px;color:var(--mut);">Versi 3.22 (Auto-Sort Sync)</div>
+    <div style="margin-top:auto;padding:16px 20px;font-size:12px;color:var(--mut);">Versi 3.23 (Auto-Sort Sync)</div>
   </aside>
 
   <header class="top-hdr">
@@ -625,22 +625,44 @@
       if(id!=='vOv'&&prev!==id)pushNavGuard(id);
     }
     function chM(d){mo+=d;if(mo<0){mo=11;yr--;}if(mo>11){mo=0;yr++;}render();}
-    function saveUrl(){localStorage.setItem(K_URL,document.getElementById('urlIn').value.trim());const p=prompt('Masukkan PIN Apps Script anda (cth: 123456):',localStorage.getItem(K_PIN)||'123456');if(p)localStorage.setItem(K_PIN,p.trim());syncNow();}
+    function saveUrl(){
+      localStorage.setItem(K_URL,document.getElementById('urlIn').value.trim());
+      const p=prompt('Masukkan PIN Apps Script anda (cth: 123456):',localStorage.getItem(K_PIN)||'123456');
+      if(p!==null && p.trim()!=='') localStorage.setItem(K_PIN,p.trim());
+      syncNow();
+    }
     function lock(){document.getElementById('pinIn').value='';document.getElementById('lockScreen').style.display='flex';tDraw(false);}
+
     async function unlock(){
       const pin=document.getElementById('pinIn').value.trim(),err=document.getElementById('pinErr'),u=localStorage.getItem(K_URL);
       if(!pin){err.textContent='Masukkan PIN.';return;}
       if(!u){localStorage.setItem(K_PIN,pin);document.getElementById('lockScreen').style.display='none';go('vSet','Settings & Categories');pushNavGuard('vSet');return;}
       err.textContent='Mengesahkan PIN...';
       try{
-        const r=await fetch(`${u}?action=verify&pin=${encodeURIComponent(pin)}`),d=await r.json();
-        if(d.valid){localStorage.setItem(K_PIN,pin);document.getElementById('lockScreen').style.display='none';err.textContent='';lastOvBackAt=0;pushNavGuard('vOv');syncNow();}
-        else err.textContent='PIN tidak sah!';
+        const r=await fetch(`${u}?action=verify&pin=${encodeURIComponent(pin)}`,{cache:'no-store'});
+        const txt=await r.text();
+        const d=JSON.parse(txt);
+        if(d.valid){
+          localStorage.setItem(K_PIN,pin);
+          document.getElementById('lockScreen').style.display='none';
+          err.textContent='';
+          lastOvBackAt=0;
+          pushNavGuard('vOv');
+          syncNow();
+        }else{
+          err.textContent=d.message||'PIN tidak sah!';
+        }
       }catch(e){
-        if(localStorage.getItem(K_PIN)===pin){document.getElementById('lockScreen').style.display='none';lastOvBackAt=0;pushNavGuard('vOv');}
-        else err.textContent='Gagal menyambung ke pelayan.';
+        if(localStorage.getItem(K_PIN)===pin){
+          document.getElementById('lockScreen').style.display='none';
+          lastOvBackAt=0;
+          pushNavGuard('vOv');
+        }else{
+          err.textContent='Gagal menyambung / PIN tidak sepadan.';
+        }
       }
     }
+
     function addCat(){
       const v=document.getElementById('nCat').value.trim(),col=document.getElementById('nCatCol').value;
       if(!v)return; const delSet=getDelCats(); delSet.delete(v); saveDelCats(delSet);
@@ -763,6 +785,7 @@
         setTxs(getTxs().filter(x=>String(x.id)!==String(id)));closeM();syncNow();
       }
     }
+
     async function syncNow(){
       const u=localStorage.getItem(K_URL),pin=localStorage.getItem(K_PIN),inf=document.getElementById('sInfo'),bdg=document.getElementById('sBadge');
       document.getElementById('netPill').textContent=navigator.onLine?'Online':'Offline';
@@ -776,12 +799,19 @@
         let confirmedIds=new Set();
         if(uns.length>0||dels.length>0){
           const cleanPayload=uns.map(({createdAt,synced,...rest})=>rest);
-          const rPost=await fetch(u,{method:'POST',body:JSON.stringify({pin,records:cleanPayload,deletedIds:dels})}),resPost=await rPost.json();
-          if(resPost.status!=='success'){inf.textContent='Ralat PIN.';bdg.textContent='⚠ Ralat PIN';return;}
+          const rPost=await fetch(u,{method:'POST',body:JSON.stringify({pin,records:cleanPayload,deletedIds:dels})});
+          const resPost=JSON.parse(await rPost.text());
+          if(resPost.status!=='success'){
+            const msg=resPost.message||'Ralat POST';
+            inf.textContent=msg;
+            bdg.textContent=msg.toLowerCase().includes('pin')?'⚠ Ralat PIN':'⚠ Ralat Sync';
+            return;
+          }
           if(Array.isArray(resPost.syncedIds))resPost.syncedIds.forEach(id=>confirmedIds.add(String(id)));
           localStorage.removeItem(K_DEL);
         }
-        const rGet=await fetch(`${u}?action=get&pin=${encodeURIComponent(pin)}`),resGet=await rGet.json();
+        const rGet=await fetch(`${u}?action=get&pin=${encodeURIComponent(pin)}`,{cache:'no-store'});
+        const resGet=JSON.parse(await rGet.text());
         if(resGet.status==='success'&&Array.isArray(resGet.records)){
           const stillUnsynced=getTxs().filter(x=>!x.synced&&!confirmedIds.has(String(x.id))),stillDeleted=new Set(getDels().map(String)),kMap=getKeyInMap(),merged=new Map();
           resGet.records.forEach(x=>{
@@ -796,10 +826,17 @@
           finalList.forEach(x=>{if(x.account)accSet.add(x.account);if(x.category&&!delCats.has(x.category))catSet.add(x.category);});
           localStorage.setItem(K_ACC,JSON.stringify([...accSet]));localStorage.setItem(K_CAT,JSON.stringify([...catSet]));
           render();inf.textContent=`Segerak selesai (${finalList.length} rekod jumlah).`;bdg.textContent='✓ Cloud Synced';
-        }else{inf.textContent='Ralat membaca data.';bdg.textContent='⚠ Gagal Pull';}
-      }catch(e){inf.textContent='Sync tertangguh.';bdg.textContent='⚠ Offline/Ralat';}
+        }else{
+          inf.textContent=resGet.message||'Ralat membaca data.';
+          bdg.textContent='⚠ Gagal Pull';
+        }
+      }catch(e){
+        inf.textContent=`Sync tertangguh: ${e.message||e}`;
+        bdg.textContent='⚠ Offline/Ralat';
+      }
       finally{isSyncing=false;if(syncQueued){syncQueued=false;syncNow();}}
     }
+
     function expJson(){
       const cleanExport=getTxs().map(({synced,...rest})=>({...rest,date:toLongDate(rest.date),time:to12hTime(rest.time||'')}));
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cleanExport,null,2)],{type:'application/json'}));
