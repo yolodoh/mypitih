@@ -74,7 +74,7 @@
     .l-row > .flex-c { align-items:center; flex:1; min-width:0; }
     .tx-amt-col { display:flex; flex-direction:column; align-items:flex-end; justify-content:center; flex-shrink:0; }
 
-    /* Pilihan #2: Badge Bulatan Padat + Bingkai Kontras */
+    /* Badge Bulatan Padat + Bingkai Kontras */
     .b-ico {
       position:relative;
       width:46px;
@@ -118,7 +118,7 @@
     .prog-t { height:9px; background:#ECEFF1; border-radius:99px; overflow:hidden; margin:5px 0 14px; }
     .prog-f { height:100%; background:var(--p); }
 
-    /* Grid Kategori 2 Lajur (Mesra Ibu Jari) */
+    /* Grid Kategori 2 Lajur */
     #catBox { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:14px !important; }
     .cat-row { display:flex; justify-content:space-between; align-items:center; gap:6px; min-height:48px; padding:10px 12px; border:1.5px solid #E0E7EA; border-radius:10px; background:#FAFCFD; cursor:pointer; }
     .cat-row:hover { background:var(--pt); border-color:var(--p); }
@@ -146,11 +146,36 @@
     input:focus, select:focus { outline:none; border-color:var(--p); box-shadow:0 0 0 3px rgba(0,161,156,.15); }
     .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 
-    /* Baris 1 Modal: Butang Jenis (Lebar) + Akaun + Jumlah (RM) */
-    .tx-r1 { display:grid; grid-template-columns:74px minmax(0,1fr) 124px; gap:8px; align-items:end; margin-bottom:13px; }
+    /* Baris 1 Modal: Butang Jenis + Akaun + Jumlah (RM) */
+    .tx-r1 { display:grid; grid-template-columns:68px minmax(0,1fr) 136px; gap:8px; align-items:end; margin-bottom:13px; }
     .type-tog { width:100%; height:48px; border-radius:10px; border:1.5px solid #FFCDD2; background:#FFEBEE; color:var(--red); font-size:24px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; }
     .type-tog.inc { background:#E8F5E9; color:var(--grn); border-color:#A5D6A7; }
+    .amt-lbl-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+    .amt-lbl-row label { margin-bottom:0; }
+    .kb-tog { background:var(--pt); color:var(--pd); border:1px solid #99D8D6; border-radius:6px; padding:2px 6px; font-size:11px; font-weight:700; cursor:pointer; line-height:1.2; }
     #tAmt { font-size:19px; font-weight:700; font-variant-numeric:tabular-nums; text-align:right; }
+
+    /* Mini Kalkulator dalam Modal */
+    .calc-pad { display:none; margin:-4px 0 13px; padding:12px; border-radius:14px; background:#F4F8F8; border:1.5px solid #CFD8DC; }
+    .calc-pad.show { display:block; }
+    .calc-hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .calc-title { font-size:12.5px; font-weight:700; color:var(--pd); }
+    .calc-act-grp { display:flex; gap:6px; }
+    .calc-mini-btn { background:#fff; border:1px solid #CFD8DC; color:var(--txt); border-radius:8px; padding:4px 9px; font-size:12px; font-weight:600; cursor:pointer; }
+    .calc-scr { background:#fff; border:1.5px solid #CFD8DC; border-radius:10px; padding:8px 12px; text-align:right; margin-bottom:6px; }
+    .calc-expr { font-size:13px; color:var(--mut); min-height:18px; word-break:break-all; font-variant-numeric:tabular-nums; }
+    .calc-val { font-size:21px; font-weight:800; color:var(--txt); font-variant-numeric:tabular-nums; line-height:1.2; }
+    .calc-hint { font-size:11.5px; color:var(--pd); font-weight:600; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; }
+    .calc-layout { display:grid; grid-template-columns:3fr 1fr; gap:7px; }
+    .calc-nums { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px; }
+    .calc-ops { display:grid; grid-template-rows:repeat(5, minmax(0,1fr)); gap:7px; }
+    .c-key { min-height:44px; border-radius:10px; border:1px solid #263238; background:#263238; color:#fff; font-size:18px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px; }
+    .c-key:active { transform:scale(0.97); }
+    .c-key.op { background:#E6ECEE; color:var(--txt); border-color:#CFD8DC; font-size:17px; }
+    .c-key.del { background:#FFEBEE; color:var(--red); border-color:#FFCDD2; font-size:13px; font-weight:800; }
+    .c-key.eq { background:var(--pd); color:#fff; border-color:var(--pd); }
+    .c-key.eq.armed { background:var(--grn); border-color:var(--grn); }
+    .c-key small { font-size:9px; font-weight:700; opacity:.92; line-height:1; margin-top:2px; }
 
     .meta-box { font-size:12px; color:var(--pd); background:var(--pt); padding:9px 12px; border-radius:8px; margin-bottom:13px; display:none; font-weight:600; }
     .keyin-tag { font-size:12px; color:var(--pd); margin-top:3px; font-weight:500; }
@@ -176,7 +201,7 @@
     }
     #backToast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
-    @media (max-width:420px) { .tx-r1 { grid-template-columns:68px minmax(0,1fr) 114px; gap:7px; } }
+    @media (max-width:420px) { .tx-r1 { grid-template-columns:64px minmax(0,1fr) 126px; gap:7px; } }
 
     @media (min-width: 1024px) {
       body { padding-bottom: 32px; background: #E9F0F1; }
@@ -258,7 +283,7 @@
     <button class="d-item" data-v="vSet" onclick="go('vSet','Settings & Categories',this)"><span class="material-icons">settings</span>Settings & Categories</button>
     <button class="d-item" onclick="syncNow();tDraw(false)"><span class="material-icons">sync</span>Sync Sekarang</button>
     <button class="d-item" style="color:var(--red);" onclick="lock()"><span class="material-icons" style="color:var(--red);">lock</span>Kunci Aplikasi</button>
-    <div style="margin-top:auto;padding:16px 20px;font-size:12px;color:var(--mut);">Versi 3.20 (Info View)</div>
+    <div style="margin-top:auto;padding:16px 20px;font-size:12px;color:var(--mut);">Versi 3.21 (Mini Calc)</div>
   </aside>
 
   <header class="top-hdr">
@@ -355,7 +380,54 @@
           <button type="button" id="typeTog" class="type-tog" onclick="toggleTxType()" title="Belanja / Masuk">−</button>
         </div>
         <div class="fg" style="margin-bottom:0;"><label>Akaun</label><select id="tAcc"></select></div>
-        <div class="fg" style="margin-bottom:0;"><label>Jumlah (RM)</label><input type="number" id="tAmt" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+        <div class="fg" style="margin-bottom:0;">
+          <div class="amt-lbl-row">
+            <label for="tAmt">Jumlah (RM)</label>
+            <button type="button" id="kbTog" class="kb-tog" onclick="toggleManualAmt()" title="Tukar kalkulator / taip terus">123</button>
+          </div>
+          <input type="number" id="tAmt" step="0.01" inputmode="decimal" placeholder="0.00" readonly onclick="handleAmtClick()" />
+        </div>
+      </div>
+
+      <div id="calcPad" class="calc-pad">
+        <div class="calc-hdr">
+          <span class="calc-title">Mini Kalkulator</span>
+          <div class="calc-act-grp">
+            <button type="button" class="calc-mini-btn" onclick="calcClear()">C</button>
+            <button type="button" class="calc-mini-btn" onclick="enableManualAmt()">Taip Terus</button>
+            <button type="button" class="calc-mini-btn" onclick="closeCalc()">Tutup</button>
+          </div>
+        </div>
+        <div class="calc-scr">
+          <div id="calcExpr" class="calc-expr"></div>
+          <div id="calcVal" class="calc-val">0</div>
+        </div>
+        <div class="calc-hint">
+          <span id="calcHint">Tekan = 1× kira, 2× masuk ke RM</span>
+        </div>
+        <div class="calc-layout">
+          <div class="calc-nums">
+            <button type="button" class="c-key" onclick="calcNum('7')">7</button>
+            <button type="button" class="c-key" onclick="calcNum('8')">8</button>
+            <button type="button" class="c-key" onclick="calcNum('9')">9</button>
+            <button type="button" class="c-key" onclick="calcNum('4')">4</button>
+            <button type="button" class="c-key" onclick="calcNum('5')">5</button>
+            <button type="button" class="c-key" onclick="calcNum('6')">6</button>
+            <button type="button" class="c-key" onclick="calcNum('1')">1</button>
+            <button type="button" class="c-key" onclick="calcNum('2')">2</button>
+            <button type="button" class="c-key" onclick="calcNum('3')">3</button>
+            <button type="button" class="c-key" onclick="calcNum('.')">.</button>
+            <button type="button" class="c-key" onclick="calcNum('0')">0</button>
+            <button type="button" id="calcEq" class="c-key eq" onclick="calcEquals()"><span>=</span><small id="calcEqSub">kira</small></button>
+          </div>
+          <div class="calc-ops">
+            <button type="button" class="c-key del" onclick="calcBack()">DEL</button>
+            <button type="button" class="c-key op" onclick="calcOp('/')">÷</button>
+            <button type="button" class="c-key op" onclick="calcOp('*')">×</button>
+            <button type="button" class="c-key op" onclick="calcOp('-')">−</button>
+            <button type="button" class="c-key op" onclick="calcOp('+')">+</button>
+          </div>
+        </div>
       </div>
 
       <div class="g2">
@@ -421,6 +493,9 @@
     const MY_DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
     let yr=new Date().getFullYear(), mo=new Date().getMonth(), isSyncing=false, syncQueued=false, modalCatOrig='', activeInfoTx=null;
 
+    /* Mini Kalkulator State */
+    let calcExpr='', calcEqCount=0, calcLastVal='', amtManualMode=false;
+
     /* Back Guard: Overview dahulu, kemudian 2x back untuk keluar */
     let isHandlingPopState = false;
     let lastOvBackAt = 0;
@@ -461,6 +536,11 @@
           return;
         }
         if (document.getElementById('txModal')?.style.display === 'flex') {
+          if (document.getElementById('calcPad')?.classList.contains('show')) {
+            closeCalc();
+            pushNavGuard();
+            return;
+          }
           closeM();
           pushNavGuard();
           return;
@@ -672,6 +752,7 @@
       getTxs().forEach(x=>{const n=String(x.note||'').trim();if(n)seen.add(n);});
       dl.innerHTML=[...seen].slice(0,80).map(n=>`<option value="${n.replace(/"/g,'&quot;')}"></option>`).join('');
     }
+    /* Auto-fill semua ruang sepadan KECUALI nilai RM (#tAmt) */
     function autofillFromNote(val){
       if(document.getElementById('eId').value)return;
       const key=String(val||'').trim().toLowerCase();
@@ -680,10 +761,127 @@
       if(!match)return;
       setTypeUi(match.type);
       if(match.account)document.getElementById('tAcc').value=match.account;
-      if(match.amount!==undefined&&!isNaN(Number(match.amount)))document.getElementById('tAmt').value=Number(match.amount).toFixed(2);
       if(match.category)document.getElementById('tCat').value=match.category;
       if(match.tag)document.getElementById('tTag').value=match.tag;
     }
+
+    /* Kawalan Mini Kalkulator & Input Manual Jumlah (RM) */
+    function setAmtMode(manual){
+      amtManualMode=!!manual;
+      const inp=document.getElementById('tAmt');
+      const tog=document.getElementById('kbTog');
+      if(amtManualMode){
+        inp.removeAttribute('readonly');
+        tog.textContent='Calc';
+        tog.title='Buka Mini Kalkulator';
+      }else{
+        inp.setAttribute('readonly','readonly');
+        tog.textContent='123';
+        tog.title='Taip angka terus';
+      }
+    }
+    function toggleManualAmt(){
+      if(amtManualMode){
+        setAmtMode(false);
+        openCalc();
+      }else{
+        enableManualAmt();
+      }
+    }
+    function enableManualAmt(){
+      closeCalc();
+      setAmtMode(true);
+      const inp=document.getElementById('tAmt');
+      inp.focus();
+      inp.select();
+    }
+    function handleAmtClick(){
+      if(amtManualMode)return;
+      openCalc();
+    }
+    function openCalc(){
+      setAmtMode(false);
+      const cur=document.getElementById('tAmt').value;
+      calcExpr=cur?String(cur):'';
+      calcEqCount=0;
+      calcLastVal='';
+      syncCalcUi();
+      document.getElementById('calcPad').classList.add('show');
+    }
+    function closeCalc(){
+      calcEqCount=0;
+      document.getElementById('calcPad').classList.remove('show');
+    }
+    function formatPrettyExpr(expr){
+      return String(expr||'').replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+    }
+    function evalSafeCalc(expr){
+      const clean=String(expr||'').replace(/[^0-9+\-*/.]/g,'').replace(/[+\-*/.]+$/,'');
+      if(!clean)return '';
+      try{
+        const val=Function(`"use strict"; return (${clean});`)();
+        if(typeof val!=='number'||!isFinite(val))return '';
+        return Number(val.toFixed(2)).toFixed(2);
+      }catch(_){return '';}
+    }
+    function syncCalcUi(){
+      const exprEl=document.getElementById('calcExpr');
+      const valEl=document.getElementById('calcVal');
+      const eqBtn=document.getElementById('calcEq');
+      const eqSub=document.getElementById('calcEqSub');
+      const hint=document.getElementById('calcHint');
+      if(calcEqCount===1&&calcLastVal!==''){
+        exprEl.textContent='Hasil kiraan';
+        valEl.textContent=`RM ${calcLastVal}`;
+      }else{
+        const preview=evalSafeCalc(calcExpr);
+        exprEl.textContent=calcExpr?formatPrettyExpr(calcExpr):'0';
+        valEl.textContent=preview?`= ${preview}`:(calcExpr||'0');
+      }
+      eqBtn.classList.toggle('armed',calcEqCount===1);
+      eqSub.textContent=calcEqCount===1?'masuk RM':'kira';
+      hint.textContent=calcEqCount===1?'Tekan = sekali lagi untuk masuk ke RM':'Tekan = 1× kira, 2× masuk ke RM';
+    }
+    function calcNum(d){
+      if(calcEqCount===1){calcExpr='';calcEqCount=0;calcLastVal='';}
+      if(d==='.'&&/(?:^|[+\-*/])\d*\.\d*$/.test(calcExpr))return;
+      if(d==='.'&&(!calcExpr||/[+\-*/]$/.test(calcExpr)))calcExpr+='0';
+      calcExpr+=d;
+      calcEqCount=0;
+      syncCalcUi();
+    }
+    function calcOp(op){
+      if(!calcExpr&&op==='-'){calcExpr='-';syncCalcUi();return;}
+      if(!calcExpr)return;
+      calcExpr=/[+\-*/]$/.test(calcExpr)?calcExpr.slice(0,-1)+op:calcExpr+op;
+      calcEqCount=0;
+      syncCalcUi();
+    }
+    function calcBack(){
+      calcExpr=calcExpr.slice(0,-1);
+      calcEqCount=0;
+      syncCalcUi();
+    }
+    function calcClear(){
+      calcExpr='';
+      calcLastVal='';
+      calcEqCount=0;
+      syncCalcUi();
+    }
+    function calcEquals(){
+      if(calcEqCount===1&&calcLastVal!==''){
+        document.getElementById('tAmt').value=calcLastVal;
+        closeCalc();
+        return;
+      }
+      const res=evalSafeCalc(calcExpr);
+      if(!res)return;
+      calcLastVal=res;
+      calcExpr=res;
+      calcEqCount=1;
+      syncCalcUi();
+    }
+
     function openInfoM(tx){
       activeInfoTx=tx;
       const inc=tx.type==='Income',col=getCatColor(tx.category);
@@ -711,6 +909,8 @@
       document.getElementById('tCat').innerHTML=getCats().map(c=>`<option>${c}</option>`).join('');
       document.getElementById('tAcc').innerHTML=getAccs().map(a=>`<option>${a}</option>`).join('');
       refreshNoteSuggestions();
+      closeCalc();
+      setAmtMode(false);
       document.getElementById('txModal').style.display='flex'; const meta=document.getElementById('metaBox');
       if(tx){
         const kTs=formatKeyInDisplay(tx.createdAt||getKeyInMap()[String(tx.id)]||'');
@@ -727,7 +927,7 @@
       }
       pushNavGuard(currentViewId());
     }
-    const closeM=()=>document.getElementById('txModal').style.display='none';
+    const closeM=()=>{closeCalc();document.getElementById('txModal').style.display='none';};
     function saveTx(){
       const id=document.getElementById('eId').value,existingCreated=document.getElementById('eCreated').value,type=document.getElementById('tType').value,account=document.getElementById('tAcc').value,
             rawDate=document.getElementById('tDate').value,rawTime=document.getElementById('tTime').value,amount=parseFloat(document.getElementById('tAmt').value),
