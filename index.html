@@ -232,7 +232,7 @@
     <button class="d-item" data-v="vSet" onclick="go('vSet','Settings & Categories',this)"><span class="material-icons">settings</span>Settings & Categories</button>
     <button class="d-item" onclick="syncNow();tDraw(false)"><span class="material-icons">sync</span>Sync Sekarang</button>
     <button class="d-item" style="color:var(--red);" onclick="lock()"><span class="material-icons" style="color:var(--red);">lock</span>Kunci Aplikasi</button>
-    <div style="margin-top:auto;padding:16px 20px;font-size:12px;color:var(--mut);">Versi 3.23 (Auto-Sort Sync)</div>
+    <div style="margin-top:auto;padding:16px 20px;font-size:12px;color:var(--mut);">Versi 3.24 (Auto-Sort Sync)</div>
   </aside>
 
   <header class="top-hdr">
@@ -581,7 +581,27 @@
     }
     const getKeyInMap=()=>JSON.parse(localStorage.getItem(K_KEYIN)||'{}');
     const setKeyInTime=(id,ts)=>{if(!id||!ts)return;const m=getKeyInMap();m[String(id)]=formatKeyInDisplay(ts);localStorage.setItem(K_KEYIN,JSON.stringify(m));};
-    const getCats=()=>JSON.parse(localStorage.getItem(K_CAT)||JSON.stringify(DEF_CAT));
+
+    function getCats(){
+      const raw=localStorage.getItem(K_CAT);
+      if(!raw){
+        localStorage.setItem(K_CAT,JSON.stringify(DEF_CAT));
+        return [...DEF_CAT];
+      }
+      try{
+        const arr=JSON.parse(raw);
+        if(!Array.isArray(arr)||!arr.length) return [...DEF_CAT];
+        return arr.map(c=>String(c||'').trim()).filter(Boolean);
+      }catch(_){return [...DEF_CAT];}
+    }
+    function resolveKnownCategory(rawCat, knownCats){
+      const s=String(rawCat||'Others').replace(/\s+/g,' ').trim();
+      if(!s) return 'Others';
+      const match=knownCats.find(c=>c.toLowerCase()===s.toLowerCase());
+      if(match) return match;
+      return knownCats.includes('Others')?'Others':s;
+    }
+
     const getAccs=()=>JSON.parse(localStorage.getItem(K_ACC)||JSON.stringify(DEF_ACC));
     const getTxs=()=>JSON.parse(localStorage.getItem(K_TX)||'[]');
     const getDels=()=>JSON.parse(localStorage.getItem(K_DEL)||'[]');
@@ -822,9 +842,9 @@
           });
           stillUnsynced.forEach(x=>{if(!stillDeleted.has(String(x.id))&&!merged.has(String(x.id)))merged.set(String(x.id),{...x,date:toLongDate(x.date),time:to12hTime(x.time||'')});});
           const finalList=Array.from(merged.values());setTxs(finalList);
-          const accSet=new Set(getAccs()),catSet=new Set(getCats()),delCats=getDelCats();
-          finalList.forEach(x=>{if(x.account)accSet.add(x.account);if(x.category&&!delCats.has(x.category))catSet.add(x.category);});
-          localStorage.setItem(K_ACC,JSON.stringify([...accSet]));localStorage.setItem(K_CAT,JSON.stringify([...catSet]));
+          const accSet=new Set(getAccs());
+          finalList.forEach(x=>{if(x.account)accSet.add(x.account);});
+          localStorage.setItem(K_ACC,JSON.stringify([...accSet]));
           render();inf.textContent=`Segerak selesai (${finalList.length} rekod jumlah).`;bdg.textContent='✓ Cloud Synced';
         }else{
           inf.textContent=resGet.message||'Ralat membaca data.';
@@ -898,10 +918,10 @@
     function render(){
       const mNames=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
       document.getElementById('mLbl').textContent=`${mNames[mo]} ${yr}`;
-      const all=getTxs(),mTx=all.filter(x=>{const d=parseDateObj(x.date);return d&&d.getFullYear()===yr&&d.getMonth()===mo;});
+      const knownCats=getCats(),all=getTxs(),mTx=all.filter(x=>{const d=parseDateObj(x.date);return d&&d.getFullYear()===yr&&d.getMonth()===mo;});
       let mE=0,mI=0;const eC={},iC={},aB={};getAccs().forEach(a=>aB[a]=0);
       all.forEach(x=>{const a=x.account||'Gaji';aB[a]=(aB[a]||0)+(x.type==='Income'?x.amount:-x.amount);});
-      mTx.forEach(x=>{if(x.type==='Income'){mI+=x.amount;iC[x.category]=(iC[x.category]||0)+x.amount;}else{mE+=x.amount;eC[x.category]=(eC[x.category]||0)+x.amount;}});
+      mTx.forEach(x=>{const cat=resolveKnownCategory(x.category,knownCats);if(x.type==='Income'){mI+=x.amount;iC[cat]=(iC[cat]||0)+x.amount;}else{mE+=x.amount;eC[cat]=(eC[cat]||0)+x.amount;}});
       document.getElementById('hExp').textContent=`RM${mE.toFixed(2)}`;const net=mI-mE,nEl=document.getElementById('ovNet');nEl.textContent=`RM${net.toFixed(2)}`;nEl.style.color=net<0?'var(--red)':'var(--grn)';
       document.getElementById('ovInc').textContent=`RM${mI.toFixed(2)}`;document.getElementById('ovAcc').textContent=`RM${(aB['Gaji']||0).toFixed(2)}`;
       const dim=new Date(yr,mo+1,0).getDate(),dArr=new Array(dim).fill(0);
@@ -914,7 +934,7 @@
       document.getElementById('allList').innerHTML=fTx.length?fTx.map(rowHtml).join(''):'<p style="font-size:14px;color:var(--mut);">Tiada transaksi.</p>';
       repHtml('expRep',eC,mE);repHtml('incRep',iC,mI);
       document.getElementById('accList').innerHTML=Object.entries(aB).map(([a,b])=>`<div class="l-row"><div class="flex-c"><div class="b-ico acc-ico"><span class="material-icons">account_balance</span></div><strong style="font-size:15px;">${a}</strong></div><strong style="font-size:15px;color:${b<0?'var(--red)':'var(--grn)'};">RM${b.toFixed(2)}</strong></div>`).join('');
-      document.getElementById('catBox').innerHTML=getCats().map(c=>{const esc=c.replace(/'/g,"\\'");return `<div class="cat-row" onclick="openCatModal('${esc}')"><div class="cat-name"><span class="chip-dot" style="background:${getCatColor(c)};"></span><span>${c}</span></div><span class="material-icons" style="color:#78909C;font-size:20px;">chevron_right</span></div>`;}).join('');
+      document.getElementById('catBox').innerHTML=knownCats.map(c=>{const esc=c.replace(/'/g,"\\'");return `<div class="cat-row" onclick="openCatModal('${esc}')"><div class="cat-name"><span class="chip-dot" style="background:${getCatColor(c)};"></span><span>${c}</span></div><span class="material-icons" style="color:#78909C;font-size:20px;">chevron_right</span></div>`;}).join('');
     }
     window.addEventListener('online',syncNow);window.addEventListener('offline',syncNow);
     document.getElementById('urlIn').value=localStorage.getItem(K_URL)||'';
