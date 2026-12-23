@@ -10,14 +10,14 @@
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
   <style>
     :root {
-      --p: #00A19C;      /* Hijau Petronas Utama */
-      --pd: #007A76;     /* Hijau Petronas Gelap */
-      --pl: #00B8B2;     /* Hijau Petronas Cerah */
-      --pt: #E0F5F4;     /* Tint Lembut Petronas */
-      --ol: #006965;     /* Aksen Butang Utama / FAB */
+      --p: #00A19C;
+      --pd: #007A76;
+      --pl: #00B8B2;
+      --pt: #E0F5F4;
+      --ol: #006965;
       --bg: #F1F5F6;
       --txt: #1C262B;
-      --mut: #546E7A;    /* Kontras Tinggi untuk Keterbacaan */
+      --mut: #546E7A;
       --grn: #1B873F;
       --red: #C62828;
     }
@@ -26,18 +26,15 @@
     body { margin:0; background:var(--bg); color:var(--txt); font-size:15px; line-height:1.4; padding-bottom:96px; }
     .material-icons { display:inline-block; width:1em; height:1em; overflow:hidden; white-space:nowrap; text-overflow:clip; vertical-align:middle; line-height:1; }
 
-    /* Lock Screen */
     #lockScreen { position:fixed; inset:0; background:linear-gradient(145deg, var(--p), var(--pd)); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:9999; padding:24px; text-align:center; overflow:hidden; }
     .pin-in { font-size:26px; letter-spacing:10px; text-align:center; width:220px; height:54px; padding:12px; border-radius:12px; border:none; margin:18px 0; outline:none; font-weight:700; }
 
-    /* Butang Profesional & Mesra Sentuh */
     .btn { background:var(--pd); color:#fff; font-weight:600; border:none; min-height:48px; padding:12px 20px; border-radius:10px; font-size:15px; cursor:pointer; letter-spacing:0.2px; }
     .btn:active { transform:scale(0.99); }
     .btn-p { background:var(--p); width:100%; }
     .btn-d { background:var(--red); color:#fff; font-weight:600; border:none; min-height:48px; padding:12px 18px; border-radius:10px; font-size:15px; cursor:pointer; flex-shrink:0; }
     .btn-o { background:#fff; border:1.5px solid #CFD8DC; color:var(--txt); min-height:46px; padding:10px 14px; font-size:14px; font-weight:500; border-radius:10px; cursor:pointer; }
 
-    /* Header & Navigasi */
     .top-hdr { background:var(--p); color:#fff; position:sticky; top:0; z-index:100; box-shadow:0 2px 8px rgba(0,122,118,.22); }
     .app-bar { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; }
     .flex-c { display:flex; align-items:center; gap:12px; }
@@ -46,7 +43,6 @@
     .pill { font-size:12px; font-weight:600; background:rgba(0,0,0,.18); padding:5px 12px; border-radius:99px; }
     .m-nav { display:flex; align-items:center; justify-content:space-between; padding:6px 14px; border-top:1px solid rgba(255,255,255,.18); background:var(--pd); font-size:15px; font-weight:600; }
 
-    /* Drawer */
     #overlay { position:fixed; inset:0; background:rgba(0,0,0,.48); z-index:900; display:none; }
     #drawer { position:fixed; top:0; bottom:0; left:-290px; width:280px; background:#fff; z-index:950; transition:left .25s; display:flex; flex-direction:column; box-shadow:2px 0 16px rgba(0,0,0,.25); overflow-y:auto; }
     #drawer.open { left:0; }
@@ -56,7 +52,6 @@
     .d-item.active .material-icons { color:var(--pd); }
     .d-item .material-icons { color:var(--mut); font-size:22px; }
 
-    /* Hero & Views */
     .hero { background:linear-gradient(180deg, var(--p) 0%, var(--pd) 100%); color:#fff; padding:18px 20px 24px; }
     .hero-inner { max-width:560px; margin:auto; }
     .hero h1 { margin:0; font-size:34px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-0.3px; }
@@ -65,7 +60,6 @@
     .view.active { display:block; }
     .ov-body { padding:14px; max-width:560px; margin:auto; }
 
-    /* Kad & Senarai (Align Middle Konsisten) */
     .card { background:#fff; border-radius:12px; padding:16px; box-shadow:0 1px 5px rgba(0,0,0,.07); margin-bottom:14px; }
     .c-title { font-size:15px; font-weight:700; color:#263238; margin:0 0 12px; display:flex; justify-content:space-between; align-items:center; }
     .s-row { display:flex; justify-content:space-between; padding:6px 0; font-size:15px; font-variant-numeric:tabular-nums; }
@@ -74,51 +68,24 @@
     .l-row > .flex-c { align-items:center; flex:1; min-width:0; }
     .tx-amt-col { display:flex; flex-direction:column; align-items:flex-end; justify-content:center; flex-shrink:0; }
 
-    /* Badge Bulatan Padat + Bingkai Kontras */
     .b-ico {
-      position:relative;
-      width:46px;
-      height:46px;
-      border-radius:50%;
-      background:var(--p);
-      color:#fff;
-      border:2px solid #fff;
-      box-shadow:0 0 0 2px var(--p), 0 3px 8px rgba(0,0,0,.14);
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      justify-content:center;
-      flex-shrink:0;
-      margin-top:0;
-      line-height:1.05;
-      font-variant-numeric:tabular-nums;
+      position:relative; width:46px; height:46px; border-radius:50%; background:var(--p); color:#fff;
+      border:2px solid #fff; box-shadow:0 0 0 2px var(--p), 0 3px 8px rgba(0,0,0,.14);
+      display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0;
+      line-height:1.05; font-variant-numeric:tabular-nums;
     }
     .b-ico .d-day { font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.35px; opacity:.95; }
     .b-ico .d-num { font-size:14.5px; font-weight:800; letter-spacing:-0.2px; }
     .b-ico.inc-ring::after {
-      content:'+';
-      position:absolute;
-      right:-3px;
-      top:-3px;
-      width:16px;
-      height:16px;
-      border-radius:50%;
-      background:var(--grn);
-      color:#fff;
-      border:2px solid #fff;
-      font-size:11px;
-      font-weight:800;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      line-height:1;
+      content:'+'; position:absolute; right:-3px; top:-3px; width:16px; height:16px; border-radius:50%;
+      background:var(--grn); color:#fff; border:2px solid #fff; font-size:11px; font-weight:800;
+      display:flex; align-items:center; justify-content:center; line-height:1;
     }
     .b-ico.acc-ico { border-color:transparent; box-shadow:none; background:var(--pt); color:var(--pd); }
 
     .prog-t { height:9px; background:#ECEFF1; border-radius:99px; overflow:hidden; margin:5px 0 14px; }
     .prog-f { height:100%; background:var(--p); }
 
-    /* Grid Kategori 2 Lajur */
     #catBox { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:14px !important; }
     .cat-row { display:flex; justify-content:space-between; align-items:center; gap:6px; min-height:48px; padding:10px 12px; border:1.5px solid #E0E7EA; border-radius:10px; background:#FAFCFD; cursor:pointer; }
     .cat-row:hover { background:var(--pt); border-color:var(--p); }
@@ -127,11 +94,9 @@
     .chip-dot { width:13px; height:13px; border-radius:50%; flex-shrink:0; }
     .col-pick { width:50px !important; height:48px !important; padding:3px !important; border-radius:10px; cursor:pointer; flex-shrink:0; }
 
-    /* Popup Kategori */
     #catModal { position:fixed; inset:0; background:rgba(0,0,0,.52); z-index:850; display:none; align-items:center; justify-content:center; padding:18px; }
     .cat-dialog { background:#fff; width:100%; max-width:400px; border-radius:16px; padding:20px; box-shadow:0 16px 40px rgba(0,0,0,.25); }
 
-    /* FAB & Modal Transaksi */
     .fab { position:fixed; right:20px; bottom:22px; width:60px; height:60px; border-radius:50%; background:var(--pd); color:#fff; border:2px solid rgba(255,255,255,.25); box-shadow:0 6px 16px rgba(0,122,118,.38); display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:200; }
     .fab .material-icons { font-size:28px; }
     #txModal, #infoModal { position:fixed; inset:0; background:rgba(0,0,0,.52); z-index:800; display:none; align-items:flex-end; justify-content:center; }
@@ -146,7 +111,6 @@
     input:focus, select:focus { outline:none; border-color:var(--p); box-shadow:0 0 0 3px rgba(0,161,156,.15); }
     .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 
-    /* Baris 1 Modal: Butang Jenis + Akaun + Jumlah (RM) */
     .tx-r1 { display:grid; grid-template-columns:68px minmax(0,1fr) 136px; gap:8px; align-items:end; margin-bottom:13px; }
     .type-tog { width:100%; height:48px; border-radius:10px; border:1.5px solid #FFCDD2; background:#FFEBEE; color:var(--red); font-size:24px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; }
     .type-tog.inc { background:#E8F5E9; color:var(--grn); border-color:#A5D6A7; }
@@ -155,7 +119,6 @@
     .kb-tog { background:var(--pt); color:var(--pd); border:1px solid #99D8D6; border-radius:6px; padding:2px 6px; font-size:11px; font-weight:700; cursor:pointer; line-height:1.2; }
     #tAmt { font-size:19px; font-weight:700; font-variant-numeric:tabular-nums; text-align:right; }
 
-    /* Mini Kalkulator dalam Modal */
     .calc-pad { display:none; margin:-4px 0 13px; padding:12px; border-radius:14px; background:#F4F8F8; border:1.5px solid #CFD8DC; }
     .calc-pad.show { display:block; }
     .calc-hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
@@ -181,7 +144,6 @@
     .keyin-tag { font-size:12px; color:var(--pd); margin-top:3px; font-weight:500; }
     .leg-dot { width:11px; height:11px; border-radius:3px; flex-shrink:0; }
 
-    /* Stacked Bar + Chip Interaktif */
     .sb-wrap { display:flex; flex-direction:column; gap:11px; width:100%; }
     .sb-track { display:flex; width:100%; height:32px; border-radius:10px; overflow:hidden; background:#ECEFF1; gap:2px; }
     .sb-seg { height:100%; cursor:pointer; transition:opacity .15s, filter .15s; min-width:5px; }
@@ -192,7 +154,6 @@
     .sb-chip.active { border-color:#1C262B; transform:scale(1.1); }
     .sb-info { min-height:46px; padding:10px 13px; border-radius:10px; background:#F4F8F8; border-left:4px solid var(--p); display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px; font-variant-numeric:tabular-nums; }
 
-    /* Toast Back Exit */
     #backToast {
       position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(14px);
       background:rgba(28,38,43,.94); color:#fff; padding:10px 16px; border-radius:999px;
@@ -202,59 +163,47 @@
     #backToast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
     @media (max-width:420px) { .tx-r1 { grid-template-columns:64px minmax(0,1fr) 126px; gap:7px; } }
-
     @media (min-width: 1024px) {
       body { padding-bottom: 32px; background: #E9F0F1; }
       .app-bar, .m-nav { max-width: 1200px; margin: 0 auto; padding-inline: 24px; }
       .hero { padding: 22px 24px 28px; }
       .hero-inner { max-width: 1200px; display: flex; align-items: baseline; justify-content: space-between; }
       .hero h1 { font-size: 40px; }
-
       .ov-body { max-width: 1200px; padding: 20px 24px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
       .ov-col { display: flex; flex-direction: column; gap: 20px; }
       .ov-body .card { margin-bottom: 0; border-radius: 14px; padding: 20px; }
       .sb-track { height: 36px; }
-
       .view:not(#vOv) { max-width: 960px; padding: 24px; }
       .view:not(#vOv) .card { border-radius: 14px; padding: 20px; }
-
       #txModal, #infoModal { align-items: center; padding: 24px; }
       .sheet { border-radius: 18px; max-width: 540px; box-shadow: 0 20px 48px rgba(0,0,0,.22); }
       .fab { right: 32px; bottom: 32px; }
     }
-
     @media (max-width: 767px) {
       body.ov-lock { height: auto; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; padding-bottom: 96px; display: block; }
       body.ov-lock .app-bar { padding: 10px 14px; }
       body.ov-lock .m-nav { padding: 6px 14px; font-size: 15px; }
-
       #vOv.active { width: 100%; display: block; overflow: visible; }
       #vOv .hero { width: 100%; padding: 16px 16px 20px; }
       #vOv .hero-inner { width: 100%; display: flex; align-items: baseline; justify-content: space-between; }
       #vOv .hero h1 { font-size: 32px; }
-
       #vOv .ov-body { width: 100%; max-width: 100%; padding: 12px 12px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; overflow: visible; }
       #vOv .ov-col { display: contents; }
       #vOv .card { width: 100%; min-width: 0; margin-bottom: 0; padding: 15px; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
       #vOv .c-title { font-size: 15px; margin-bottom: 10px; }
-
       #vOv .sum-card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 13px; }
       #vOv .sum-card .s-row { flex-direction: column; align-items: flex-start; padding: 0; gap: 4px; min-width: 0; }
       #vOv .sum-card .s-row span { font-size: 12px; line-height: 1.25; font-weight: 500; }
       #vOv .sum-card .s-row strong { font-size: 15px; font-weight: 700; }
-
       #vOv #chartBox { width: 100%; overflow: hidden; }
       #vOv #chartBox svg { height: 120px !important; display: block; }
-
       #vOv #pieBox, #vOv #recList { width: 100%; overflow: visible; }
-
       #vOv .l-row { padding: 11px 0; width: 100%; min-width: 0; }
       #vOv .l-row > .flex-c { flex: 1; min-width: 0; }
       #vOv .l-row > .flex-c > div:last-child { flex: 1; min-width: 0; }
       #vOv .l-row > .flex-c > div:last-child > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #vOv .b-ico { width: 44px; height: 44px; }
       #vOv .keyin-tag { display: block; font-size: 12px; }
-
       .fab { width: 58px; height: 58px; right: 16px; bottom: 18px; }
     }
   </style>
@@ -283,7 +232,7 @@
     <button class="d-item" data-v="vSet" onclick="go('vSet','Settings & Categories',this)"><span class="material-icons">settings</span>Settings & Categories</button>
     <button class="d-item" onclick="syncNow();tDraw(false)"><span class="material-icons">sync</span>Sync Sekarang</button>
     <button class="d-item" style="color:var(--red);" onclick="lock()"><span class="material-icons" style="color:var(--red);">lock</span>Kunci Aplikasi</button>
-    <div style="margin-top:auto;padding:16px 20px;font-size:12px;color:var(--mut);">Versi 3.21 (Mini Calc)</div>
+    <div style="margin-top:auto;padding:16px 20px;font-size:12px;color:var(--mut);">Versi 3.22 (Auto-Sort Sync)</div>
   </aside>
 
   <header class="top-hdr">
@@ -493,10 +442,8 @@
     const MY_DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
     let yr=new Date().getFullYear(), mo=new Date().getMonth(), isSyncing=false, syncQueued=false, modalCatOrig='', activeInfoTx=null;
 
-    /* Mini Kalkulator State */
     let calcExpr='', calcEqCount=0, calcLastVal='', amtManualMode=false;
 
-    /* Back Guard: Overview dahulu, kemudian 2x back untuk keluar */
     let isHandlingPopState = false;
     let lastOvBackAt = 0;
     let toastTimer = null;
@@ -510,66 +457,32 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
     }
 
-    function currentViewId() {
-      return document.querySelector('.view.active')?.id || 'vOv';
-    }
+    function currentViewId() { return document.querySelector('.view.active')?.id || 'vOv'; }
 
     function pushNavGuard(viewId) {
       if (isHandlingPopState) return;
-      try {
-        history.pushState({ mypitihGuard: true, view: viewId || currentViewId() }, '', location.href);
-      } catch (_) {}
+      try { history.pushState({ mypitihGuard: true, view: viewId || currentViewId() }, '', location.href); } catch (_) {}
     }
 
     window.addEventListener('popstate', () => {
       if (document.getElementById('lockScreen')?.style.display !== 'none') return;
       isHandlingPopState = true;
       try {
-        if (document.getElementById('catModal')?.style.display === 'flex') {
-          closeCatModal();
-          pushNavGuard();
-          return;
-        }
-        if (document.getElementById('infoModal')?.style.display === 'flex') {
-          closeInfoM();
-          pushNavGuard();
-          return;
-        }
+        if (document.getElementById('catModal')?.style.display === 'flex') { closeCatModal(); pushNavGuard(); return; }
+        if (document.getElementById('infoModal')?.style.display === 'flex') { closeInfoM(); pushNavGuard(); return; }
         if (document.getElementById('txModal')?.style.display === 'flex') {
-          if (document.getElementById('calcPad')?.classList.contains('show')) {
-            closeCalc();
-            pushNavGuard();
-            return;
-          }
-          closeM();
-          pushNavGuard();
-          return;
+          if (document.getElementById('calcPad')?.classList.contains('show')) { closeCalc(); pushNavGuard(); return; }
+          closeM(); pushNavGuard(); return;
         }
-        if (document.getElementById('drawer')?.classList.contains('open')) {
-          tDraw(false);
-          pushNavGuard();
-          return;
-        }
+        if (document.getElementById('drawer')?.classList.contains('open')) { tDraw(false); pushNavGuard(); return; }
         const activeView = currentViewId();
-        if (activeView !== 'vOv') {
-          lastOvBackAt = 0;
-          go('vOv', 'Overview');
-          pushNavGuard('vOv');
-          return;
-        }
-
+        if (activeView !== 'vOv') { lastOvBackAt = 0; go('vOv', 'Overview'); pushNavGuard('vOv'); return; }
         const now = Date.now();
-        if (now - lastOvBackAt <= 2500) {
-          lastOvBackAt = 0;
-          history.back();
-          return;
-        }
+        if (now - lastOvBackAt <= 2500) { lastOvBackAt = 0; history.back(); return; }
         lastOvBackAt = now;
         pushNavGuard('vOv');
         showBackToast('Tekan Back sekali lagi untuk keluar');
-      } finally {
-        setTimeout(() => { isHandlingPopState = false; }, 60);
-      }
+      } finally { setTimeout(() => { isHandlingPopState = false; }, 60); }
     });
 
     const getDelCats=()=>new Set(JSON.parse(localStorage.getItem(K_DEL_CAT)||'[]'));
@@ -618,28 +531,16 @@
       setCatColor(newName,newCol);
       if(newName!==modalCatOrig){
         const txs=getTxs().map(x=>x.category===modalCatOrig?{...x,category:newName,synced:false}:x);
-        setTxs(txs);
-        syncNow();
-      }else{
-        render();
-      }
+        setTxs(txs); syncNow();
+      }else{ render(); }
       closeCatModal();
     }
-    function deleteCatFromModal(){
-      if(!modalCatOrig) return;
-      const target=modalCatOrig;
-      closeCatModal();
-      delCatByName(target);
-    }
+    function deleteCatFromModal(){ if(!modalCatOrig) return; const target=modalCatOrig; closeCatModal(); delCatByName(target); }
     function delCatByName(cat){
-      if(!cat) return;
-      if(!confirm(`Padam kategori "${cat}" (nama & warna)?`)) return;
-      const cats=getCats().filter(c=>c!==cat);
-      localStorage.setItem(K_CAT,JSON.stringify(cats));
+      if(!cat||!confirm(`Padam kategori "${cat}" (nama & warna)?`)) return;
+      const cats=getCats().filter(c=>c!==cat); localStorage.setItem(K_CAT,JSON.stringify(cats));
       const delSet=getDelCats(); delSet.add(cat); saveDelCats(delSet);
-      const colMap=JSON.parse(localStorage.getItem(K_CAT_COL)||'{}');
-      delete colMap[cat];
-      localStorage.setItem(K_CAT_COL,JSON.stringify(colMap));
+      const colMap=JSON.parse(localStorage.getItem(K_CAT_COL)||'{}'); delete colMap[cat]; localStorage.setItem(K_CAT_COL,JSON.stringify(colMap));
       render();
     }
 
@@ -684,21 +585,35 @@
     const getAccs=()=>JSON.parse(localStorage.getItem(K_ACC)||JSON.stringify(DEF_ACC));
     const getTxs=()=>JSON.parse(localStorage.getItem(K_TX)||'[]');
     const getDels=()=>JSON.parse(localStorage.getItem(K_DEL)||'[]');
-    const setTxs=l=>{
-      const kMap=getKeyInMap();
-      l.forEach(x=>{x.date=toLongDate(x.date);x.time=to12hTime(x.time||'');const rk=x.createdAt||kMap[String(x.id)]||'';if(rk)x.createdAt=formatKeyInDisplay(rk);});
-      l.sort((a,b)=>{
-        const da=parseDateObj(a.date),db=parseDateObj(b.date),diff=(db?db.getTime():0)-(da?da.getTime():0);
-        if(diff!==0)return diff; const tDiff=timeToMinutes(b.time)-timeToMinutes(a.time);
-        return tDiff!==0?tDiff:String(b.id).localeCompare(String(a.id));
+
+    const setTxs = l => {
+      const kMap = getKeyInMap();
+      l.forEach(x => {
+        x.date = toLongDate(x.date);
+        x.time = to12hTime(x.time || '');
+        const rk = x.createdAt || kMap[String(x.id)] || '';
+        if (rk) x.createdAt = formatKeyInDisplay(rk);
       });
-      localStorage.setItem(K_TX,JSON.stringify(l)); render();
+      l.sort((a, b) => {
+        const da = parseDateObj(a.date);
+        const db = parseDateObj(b.date);
+        const dateDiff = (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+        if (dateDiff !== 0) return dateDiff;
+
+        const timeDiff = timeToMinutes(b.time) - timeToMinutes(a.time);
+        if (timeDiff !== 0) return timeDiff;
+
+        const ka = Date.parse(a.createdAt || '') || 0;
+        const kb = Date.parse(b.createdAt || '') || 0;
+        if (kb !== ka) return kb - ka;
+
+        return String(b.id || '').localeCompare(String(a.id || ''));
+      });
+      localStorage.setItem(K_TX, JSON.stringify(l));
+      render();
     };
-    function tDraw(o){
-      document.getElementById('drawer').classList.toggle('open',o);
-      document.getElementById('overlay').style.display=o?'block':'none';
-      if(o)pushNavGuard(currentViewId());
-    }
+
+    function tDraw(o){ document.getElementById('drawer').classList.toggle('open',o); document.getElementById('overlay').style.display=o?'block':'none'; if(o)pushNavGuard(currentViewId()); }
     function go(id,t,el){
       const prev=currentViewId();
       document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
@@ -721,176 +636,77 @@
         const r=await fetch(`${u}?action=verify&pin=${encodeURIComponent(pin)}`),d=await r.json();
         if(d.valid){localStorage.setItem(K_PIN,pin);document.getElementById('lockScreen').style.display='none';err.textContent='';lastOvBackAt=0;pushNavGuard('vOv');syncNow();}
         else err.textContent='PIN tidak sah!';
-      }
-      catch(e){
+      }catch(e){
         if(localStorage.getItem(K_PIN)===pin){document.getElementById('lockScreen').style.display='none';lastOvBackAt=0;pushNavGuard('vOv');}
         else err.textContent='Gagal menyambung ke pelayan.';
       }
     }
     function addCat(){
       const v=document.getElementById('nCat').value.trim(),col=document.getElementById('nCatCol').value;
-      if(!v)return;
-      const delSet=getDelCats(); delSet.delete(v); saveDelCats(delSet);
+      if(!v)return; const delSet=getDelCats(); delSet.delete(v); saveDelCats(delSet);
       const l=getCats();if(!l.includes(v)){l.push(v);localStorage.setItem(K_CAT,JSON.stringify(l));}
       setCatColor(v,col);document.getElementById('nCat').value='';render();
     }
     function addAcc(){const v=document.getElementById('nAcc').value.trim();if(!v)return;const l=getAccs();if(!l.includes(v)){l.push(v);localStorage.setItem(K_ACC,JSON.stringify(l));}document.getElementById('nAcc').value='';render();}
     function setTypeUi(type){
-      const val=type==='Income'?'Income':'Expense';
-      document.getElementById('tType').value=val;
-      const btn=document.getElementById('typeTog');
-      if(!btn)return;
-      btn.textContent=val==='Income'?'+':'−';
-      btn.classList.toggle('inc',val==='Income');
-      btn.setAttribute('aria-label',val==='Income'?'Pendapatan':'Perbelanjaan');
+      const val=type==='Income'?'Income':'Expense'; document.getElementById('tType').value=val;
+      const btn=document.getElementById('typeTog'); if(!btn)return;
+      btn.textContent=val==='Income'?'+':'−'; btn.classList.toggle('inc',val==='Income');
     }
     function toggleTxType(){setTypeUi(document.getElementById('tType').value==='Income'?'Expense':'Income');}
     function refreshNoteSuggestions(){
-      const dl=document.getElementById('noteList');
-      if(!dl)return;
-      const seen=new Set();
-      getTxs().forEach(x=>{const n=String(x.note||'').trim();if(n)seen.add(n);});
+      const dl=document.getElementById('noteList'); if(!dl)return;
+      const seen=new Set(); getTxs().forEach(x=>{const n=String(x.note||'').trim();if(n)seen.add(n);});
       dl.innerHTML=[...seen].slice(0,80).map(n=>`<option value="${n.replace(/"/g,'&quot;')}"></option>`).join('');
     }
-    /* Auto-fill semua ruang sepadan KECUALI nilai RM (#tAmt) */
     function autofillFromNote(val){
       if(document.getElementById('eId').value)return;
-      const key=String(val||'').trim().toLowerCase();
-      if(!key)return;
-      const match=getTxs().find(x=>String(x.note||'').trim().toLowerCase()===key);
-      if(!match)return;
+      const key=String(val||'').trim().toLowerCase(); if(!key)return;
+      const match=getTxs().find(x=>String(x.note||'').trim().toLowerCase()===key); if(!match)return;
       setTypeUi(match.type);
       if(match.account)document.getElementById('tAcc').value=match.account;
       if(match.category)document.getElementById('tCat').value=match.category;
       if(match.tag)document.getElementById('tTag').value=match.tag;
     }
 
-    /* Kawalan Mini Kalkulator & Input Manual Jumlah (RM) */
     function setAmtMode(manual){
       amtManualMode=!!manual;
-      const inp=document.getElementById('tAmt');
-      const tog=document.getElementById('kbTog');
-      if(amtManualMode){
-        inp.removeAttribute('readonly');
-        tog.textContent='Calc';
-        tog.title='Buka Mini Kalkulator';
-      }else{
-        inp.setAttribute('readonly','readonly');
-        tog.textContent='123';
-        tog.title='Taip angka terus';
-      }
+      const inp=document.getElementById('tAmt'), tog=document.getElementById('kbTog');
+      if(amtManualMode){inp.removeAttribute('readonly');tog.textContent='Calc';tog.title='Buka Mini Kalkulator';}
+      else{inp.setAttribute('readonly','readonly');tog.textContent='123';tog.title='Taip angka terus';}
     }
-    function toggleManualAmt(){
-      if(amtManualMode){
-        setAmtMode(false);
-        openCalc();
-      }else{
-        enableManualAmt();
-      }
-    }
-    function enableManualAmt(){
-      closeCalc();
-      setAmtMode(true);
-      const inp=document.getElementById('tAmt');
-      inp.focus();
-      inp.select();
-    }
-    function handleAmtClick(){
-      if(amtManualMode)return;
-      openCalc();
-    }
-    function openCalc(){
-      setAmtMode(false);
-      const cur=document.getElementById('tAmt').value;
-      calcExpr=cur?String(cur):'';
-      calcEqCount=0;
-      calcLastVal='';
-      syncCalcUi();
-      document.getElementById('calcPad').classList.add('show');
-    }
-    function closeCalc(){
-      calcEqCount=0;
-      document.getElementById('calcPad').classList.remove('show');
-    }
-    function formatPrettyExpr(expr){
-      return String(expr||'').replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
-    }
+    function toggleManualAmt(){if(amtManualMode){setAmtMode(false);openCalc();}else{enableManualAmt();}}
+    function enableManualAmt(){closeCalc();setAmtMode(true);const inp=document.getElementById('tAmt');inp.focus();inp.select();}
+    function handleAmtClick(){if(!amtManualMode)openCalc();}
+    function openCalc(){setAmtMode(false);const cur=document.getElementById('tAmt').value;calcExpr=cur?String(cur):'';calcEqCount=0;calcLastVal='';syncCalcUi();document.getElementById('calcPad').classList.add('show');}
+    function closeCalc(){calcEqCount=0;document.getElementById('calcPad').classList.remove('show');}
+    function formatPrettyExpr(expr){return String(expr||'').replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');}
     function evalSafeCalc(expr){
       const clean=String(expr||'').replace(/[^0-9+\-*/.]/g,'').replace(/[+\-*/.]+$/,'');
       if(!clean)return '';
-      try{
-        const val=Function(`"use strict"; return (${clean});`)();
-        if(typeof val!=='number'||!isFinite(val))return '';
-        return Number(val.toFixed(2)).toFixed(2);
-      }catch(_){return '';}
+      try{const val=Function(`"use strict"; return (${clean});`)();if(typeof val!=='number'||!isFinite(val))return '';return Number(val.toFixed(2)).toFixed(2);}catch(_){return '';}
     }
     function syncCalcUi(){
-      const exprEl=document.getElementById('calcExpr');
-      const valEl=document.getElementById('calcVal');
-      const eqBtn=document.getElementById('calcEq');
-      const eqSub=document.getElementById('calcEqSub');
-      const hint=document.getElementById('calcHint');
-      if(calcEqCount===1&&calcLastVal!==''){
-        exprEl.textContent='Hasil kiraan';
-        valEl.textContent=`RM ${calcLastVal}`;
-      }else{
-        const preview=evalSafeCalc(calcExpr);
-        exprEl.textContent=calcExpr?formatPrettyExpr(calcExpr):'0';
-        valEl.textContent=preview?`= ${preview}`:(calcExpr||'0');
-      }
-      eqBtn.classList.toggle('armed',calcEqCount===1);
-      eqSub.textContent=calcEqCount===1?'masuk RM':'kira';
+      const exprEl=document.getElementById('calcExpr'), valEl=document.getElementById('calcVal'), eqBtn=document.getElementById('calcEq'), eqSub=document.getElementById('calcEqSub'), hint=document.getElementById('calcHint');
+      if(calcEqCount===1&&calcLastVal!==''){exprEl.textContent='Hasil kiraan';valEl.textContent=`RM ${calcLastVal}`;}
+      else{const preview=evalSafeCalc(calcExpr);exprEl.textContent=calcExpr?formatPrettyExpr(calcExpr):'0';valEl.textContent=preview?`= ${preview}`:(calcExpr||'0');}
+      eqBtn.classList.toggle('armed',calcEqCount===1); eqSub.textContent=calcEqCount===1?'masuk RM':'kira';
       hint.textContent=calcEqCount===1?'Tekan = sekali lagi untuk masuk ke RM':'Tekan = 1× kira, 2× masuk ke RM';
     }
-    function calcNum(d){
-      if(calcEqCount===1){calcExpr='';calcEqCount=0;calcLastVal='';}
-      if(d==='.'&&/(?:^|[+\-*/])\d*\.\d*$/.test(calcExpr))return;
-      if(d==='.'&&(!calcExpr||/[+\-*/]$/.test(calcExpr)))calcExpr+='0';
-      calcExpr+=d;
-      calcEqCount=0;
-      syncCalcUi();
-    }
-    function calcOp(op){
-      if(!calcExpr&&op==='-'){calcExpr='-';syncCalcUi();return;}
-      if(!calcExpr)return;
-      calcExpr=/[+\-*/]$/.test(calcExpr)?calcExpr.slice(0,-1)+op:calcExpr+op;
-      calcEqCount=0;
-      syncCalcUi();
-    }
-    function calcBack(){
-      calcExpr=calcExpr.slice(0,-1);
-      calcEqCount=0;
-      syncCalcUi();
-    }
-    function calcClear(){
-      calcExpr='';
-      calcLastVal='';
-      calcEqCount=0;
-      syncCalcUi();
-    }
+    function calcNum(d){if(calcEqCount===1){calcExpr='';calcEqCount=0;calcLastVal='';}if(d==='.'&&/(?:^|[+\-*/])\d*\.\d*$/.test(calcExpr))return;if(d==='.'&&(!calcExpr||/[+\-*/]$/.test(calcExpr)))calcExpr+='0';calcExpr+=d;calcEqCount=0;syncCalcUi();}
+    function calcOp(op){if(!calcExpr&&op==='-'){calcExpr='-';syncCalcUi();return;}if(!calcExpr)return;calcExpr=/[+\-*/]$/.test(calcExpr)?calcExpr.slice(0,-1)+op:calcExpr+op;calcEqCount=0;syncCalcUi();}
+    function calcBack(){calcExpr=calcExpr.slice(0,-1);calcEqCount=0;syncCalcUi();}
+    function calcClear(){calcExpr='';calcLastVal='';calcEqCount=0;syncCalcUi();}
     function calcEquals(){
-      if(calcEqCount===1&&calcLastVal!==''){
-        document.getElementById('tAmt').value=calcLastVal;
-        closeCalc();
-        return;
-      }
-      const res=evalSafeCalc(calcExpr);
-      if(!res)return;
-      calcLastVal=res;
-      calcExpr=res;
-      calcEqCount=1;
-      syncCalcUi();
+      if(calcEqCount===1&&calcLastVal!==''){document.getElementById('tAmt').value=calcLastVal;closeCalc();return;}
+      const res=evalSafeCalc(calcExpr);if(!res)return;calcLastVal=res;calcExpr=res;calcEqCount=1;syncCalcUi();
     }
 
     function openInfoM(tx){
       activeInfoTx=tx;
-      const inc=tx.type==='Income',col=getCatColor(tx.category);
-      const kTs=formatKeyInDisplay(tx.createdAt||getKeyInMap()[String(tx.id)]||'');
+      const inc=tx.type==='Income',col=getCatColor(tx.category),kTs=formatKeyInDisplay(tx.createdAt||getKeyInMap()[String(tx.id)]||'');
       document.getElementById('infoBody').innerHTML=`
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="chip-dot" style="background:${col};"></span>
-          <strong style="font-size:16px;">${tx.note||tx.category}</strong>
-        </div>
+        <div style="display:flex;align-items:center;gap:10px;"><span class="chip-dot" style="background:${col};"></span><strong style="font-size:16px;">${tx.note||tx.category}</strong></div>
         <div class="info-amt" style="color:${inc?'var(--grn)':'var(--red)'};">${inc?'+':'-'}RM${Number(tx.amount).toFixed(2)}</div>
         <div class="info-kv"><span style="color:var(--mut);">Jenis</span><strong>${inc?'Pendapatan':'Perbelanjaan'}</strong></div>
         <div class="info-kv"><span style="color:var(--mut);">Kategori</span><strong style="color:${col};">${tx.category||'Others'}</strong></div>
@@ -899,8 +715,7 @@
         <div class="info-kv"><span style="color:var(--mut);">Tarikh & Masa</span><strong>${tx.date}${tx.time?', '+tx.time:''}</strong></div>
         <div class="info-kv"><span style="color:var(--mut);">Status Sync</span><strong>${tx.synced?'Cloud Synced':'Pending'}</strong></div>
         ${kTs?`<div class="info-kv"><span style="color:var(--mut);">Key-in</span><strong>${kTs}</strong></div>`:''}`;
-      document.getElementById('infoModal').style.display='flex';
-      pushNavGuard(currentViewId());
+      document.getElementById('infoModal').style.display='flex'; pushNavGuard(currentViewId());
     }
     function closeInfoM(){activeInfoTx=null;document.getElementById('infoModal').style.display='none';}
     function editFromInfo(){const tx=activeInfoTx;closeInfoM();if(tx)openM(tx);}
@@ -908,9 +723,7 @@
     function openM(tx=null){
       document.getElementById('tCat').innerHTML=getCats().map(c=>`<option>${c}</option>`).join('');
       document.getElementById('tAcc').innerHTML=getAccs().map(a=>`<option>${a}</option>`).join('');
-      refreshNoteSuggestions();
-      closeCalc();
-      setAmtMode(false);
+      refreshNoteSuggestions(); closeCalc(); setAmtMode(false);
       document.getElementById('txModal').style.display='flex'; const meta=document.getElementById('metaBox');
       if(tx){
         const kTs=formatKeyInDisplay(tx.createdAt||getKeyInMap()[String(tx.id)]||'');
@@ -960,22 +773,24 @@
       if(isSyncing){syncQueued=true;return;}
       isSyncing=true;inf.textContent='Menyegerak dengan Google Sheets...';bdg.textContent='↻ Syncing...';
       try{
+        let confirmedIds=new Set();
         if(uns.length>0||dels.length>0){
           const cleanPayload=uns.map(({createdAt,synced,...rest})=>rest);
           const rPost=await fetch(u,{method:'POST',body:JSON.stringify({pin,records:cleanPayload,deletedIds:dels})}),resPost=await rPost.json();
           if(resPost.status!=='success'){inf.textContent='Ralat PIN.';bdg.textContent='⚠ Ralat PIN';return;}
+          if(Array.isArray(resPost.syncedIds))resPost.syncedIds.forEach(id=>confirmedIds.add(String(id)));
           localStorage.removeItem(K_DEL);
         }
         const rGet=await fetch(`${u}?action=get&pin=${encodeURIComponent(pin)}`),resGet=await rGet.json();
         if(resGet.status==='success'&&Array.isArray(resGet.records)){
-          const stillUnsynced=getTxs().filter(x=>!x.synced),stillDeleted=new Set(getDels().map(String)),kMap=getKeyInMap(),merged=new Map();
+          const stillUnsynced=getTxs().filter(x=>!x.synced&&!confirmedIds.has(String(x.id))),stillDeleted=new Set(getDels().map(String)),kMap=getKeyInMap(),merged=new Map();
           resGet.records.forEach(x=>{
             const idStr=String(x.id),cleanDate=toLongDate(x.date);
             if(idStr&&!stillDeleted.has(idStr)&&cleanDate&&!isNaN(Number(x.amount))){
               merged.set(idStr,{id:idStr,date:cleanDate,time:to12hTime(x.time||''),type:x.type==='Income'?'Income':'Expense',account:x.account||'Gaji',category:x.category||'Others',tag:x.tag||'',amount:Number(x.amount),note:x.note||x.category||'Transaksi',createdAt:formatKeyInDisplay(kMap[idStr]||''),synced:true});
             }
           });
-          stillUnsynced.forEach(x=>{if(!stillDeleted.has(String(x.id)))merged.set(String(x.id),{...x,date:toLongDate(x.date),time:to12hTime(x.time||'')});});
+          stillUnsynced.forEach(x=>{if(!stillDeleted.has(String(x.id))&&!merged.has(String(x.id)))merged.set(String(x.id),{...x,date:toLongDate(x.date),time:to12hTime(x.time||'')});});
           const finalList=Array.from(merged.values());setTxs(finalList);
           const accSet=new Set(getAccs()),catSet=new Set(getCats()),delCats=getDelCats();
           finalList.forEach(x=>{if(x.account)accSet.add(x.account);if(x.category&&!delCats.has(x.category))catSet.add(x.category);});
@@ -1008,87 +823,35 @@
     }
 
     function renderPieChart(map, tot) {
-      const box = document.getElementById('pieBox');
-      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
-      if (!entries.length || tot <= 0) {
-        box.innerHTML = '<p style="font-size:14px;color:var(--mut);margin:0;">Tiada perbelanjaan direkodkan bulan ini.</p>';
-        return;
-      }
-      const items = entries.map(([cat, val], idx) => ({
-        idx, cat, val, pct: Math.round((val / tot) * 100), widthPct: Math.max((val / tot) * 100, 2.5), col: getCatColor(cat)
-      }));
-      const segsHtml = items.map(it => {
-        const safeCat = String(it.cat).replace(/"/g, '&quot;');
-        return `<div class="sb-seg" data-idx="${it.idx}" data-cat="${safeCat}" data-amt="${it.val.toFixed(2)}" data-pct="${it.pct}" data-col="${it.col}" style="width:${it.widthPct.toFixed(2)}%;background:${it.col};" onclick="selectStackedCat(this)"></div>`;
-      }).join('');
-      const chipsHtml = items.map(it => {
-        const safeCat = String(it.cat).replace(/"/g, '&quot;');
-        return `<button type="button" class="sb-chip" title="${safeCat}" data-idx="${it.idx}" data-cat="${safeCat}" data-amt="${it.val.toFixed(2)}" data-pct="${it.pct}" data-col="${it.col}" style="background:${it.col};" onclick="selectStackedCat(this)"></button>`;
-      }).join('');
-      box.innerHTML = `
-        <div class="sb-wrap">
-          <div class="sb-track">${segsHtml}</div>
-          <div class="sb-chips">${chipsHtml}</div>
-          <div id="sbInfo" class="sb-info">
-            <span style="color:var(--mut);font-weight:500;">Jumlah</span>
-            <strong style="font-size:15px;">RM${tot.toFixed(2)}</strong>
-          </div>
-        </div>`;
+      const box = document.getElementById('pieBox'), entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      if (!entries.length || tot <= 0) { box.innerHTML = '<p style="font-size:14px;color:var(--mut);margin:0;">Tiada perbelanjaan direkodkan bulan ini.</p>'; return; }
+      const items = entries.map(([cat, val], idx) => ({ idx, cat, val, pct: Math.round((val / tot) * 100), widthPct: Math.max((val / tot) * 100, 2.5), col: getCatColor(cat) }));
+      const segsHtml = items.map(it => `<div class="sb-seg" data-idx="${it.idx}" data-cat="${String(it.cat).replace(/"/g,'&quot;')}" data-amt="${it.val.toFixed(2)}" data-pct="${it.pct}" data-col="${it.col}" style="width:${it.widthPct.toFixed(2)}%;background:${it.col};" onclick="selectStackedCat(this)"></div>`).join('');
+      const chipsHtml = items.map(it => `<button type="button" class="sb-chip" title="${String(it.cat).replace(/"/g,'&quot;')}" data-idx="${it.idx}" data-cat="${String(it.cat).replace(/"/g,'&quot;')}" data-amt="${it.val.toFixed(2)}" data-pct="${it.pct}" data-col="${it.col}" style="background:${it.col};" onclick="selectStackedCat(this)"></button>`).join('');
+      box.innerHTML = `<div class="sb-wrap"><div class="sb-track">${segsHtml}</div><div class="sb-chips">${chipsHtml}</div><div id="sbInfo" class="sb-info"><span style="color:var(--mut);font-weight:500;">Jumlah</span><strong style="font-size:15px;">RM${tot.toFixed(2)}</strong></div></div>`;
     }
 
     function selectStackedCat(target) {
-      const box = document.getElementById('pieBox');
-      const info = document.getElementById('sbInfo');
-      const idx = target.dataset.idx;
-      const wasActive = target.classList.contains('active');
+      const box = document.getElementById('pieBox'), info = document.getElementById('sbInfo'), idx = target.dataset.idx, wasActive = target.classList.contains('active');
       const allEls = [...box.querySelectorAll('.sb-seg, .sb-chip')];
-      allEls.forEach(el => {
-        el.classList.remove('active', 'dim');
-        if (!wasActive && el.dataset.idx !== idx) el.classList.add('dim');
-      });
-      if (wasActive) {
-        const hExp = document.getElementById('hExp')?.textContent || 'RM0.00';
-        info.style.borderLeftColor = 'var(--p)';
-        info.innerHTML = `<span style="color:var(--mut);font-weight:500;">Jumlah</span><strong style="font-size:15px;">${hExp}</strong>`;
-        return;
-      }
+      allEls.forEach(el => { el.classList.remove('active', 'dim'); if (!wasActive && el.dataset.idx !== idx) el.classList.add('dim'); });
+      if (wasActive) { info.style.borderLeftColor = 'var(--p)'; info.innerHTML = `<span style="color:var(--mut);font-weight:500;">Jumlah</span><strong style="font-size:15px;">${document.getElementById('hExp')?.textContent||'RM0.00'}</strong>`; return; }
       allEls.filter(el => el.dataset.idx === idx).forEach(el => el.classList.add('active'));
       const { cat, amt, pct, col } = target.dataset;
       info.style.borderLeftColor = col;
-      info.innerHTML = `
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-          <span class="leg-dot" style="background:${col};"></span>
-          <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${cat}</strong>
-        </div>
-        <div style="white-space:nowrap;">
-          <strong>RM${amt}</strong> <span style="color:var(--pd);font-weight:700;">(${pct}%)</span>
-        </div>`;
+      info.innerHTML = `<div style="display:flex;align-items:center;gap:8px;min-width:0;"><span class="leg-dot" style="background:${col};"></span><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${cat}</strong></div><div style="white-space:nowrap;"><strong>RM${amt}</strong> <span style="color:var(--pd);font-weight:700;">(${pct}%)</span></div>`;
     }
 
     function rowHtml(tx){
       const inc=tx.type==='Income',col=getCatColor(tx.category),fg=getBadgeTextColor(col),dObj=parseDateObj(tx.date);
-      const dayLbl=dObj?EN_SHORT_DAYS[dObj.getDay()]:(inc?'IN':'TX');
-      const numLbl=dObj?String(dObj.getDate()):'';
-      const timePrefix=tx.time?`${tx.time} • `:'';
-      const kFormatted=formatKeyInDisplay(tx.createdAt||'');
-      const kHtml=kFormatted?`<div class="keyin-tag">Key-in: ${kFormatted}</div>`:'';
-      const incCls=inc?' inc-ring':'';
+      const dayLbl=dObj?EN_SHORT_DAYS[dObj.getDay()]:(inc?'IN':'TX'), numLbl=dObj?String(dObj.getDate()):'', timePrefix=tx.time?`${tx.time} • `:'';
+      const kFormatted=formatKeyInDisplay(tx.createdAt||''), kHtml=kFormatted?`<div class="keyin-tag">Key-in: ${kFormatted}</div>`:'', incCls=inc?' inc-ring':'';
       return `<div class="l-row" onclick='openInfoM(${JSON.stringify(tx).replace(/'/g,"&#39;")})'>
         <div class="flex-c">
-          <div class="b-ico${incCls}" style="background:${col};color:${fg};box-shadow:0 0 0 2px ${col}, 0 3px 8px rgba(0,0,0,.14);">
-            <span class="d-day">${dayLbl}</span>
-            <span class="d-num">${numLbl}</span>
-          </div>
-          <div>
-            <div style="font-size:15px;font-weight:600;color:#1C262B;">${tx.note}</div>
-            <div style="font-size:12px;color:var(--mut);margin-top:2px;">${timePrefix}<span style="color:${col};font-weight:600;">${tx.category}</span> (${tx.account||'Gaji'})</div>
-            ${kHtml}
-          </div>
+          <div class="b-ico${incCls}" style="background:${col};color:${fg};box-shadow:0 0 0 2px ${col}, 0 3px 8px rgba(0,0,0,.14);"><span class="d-day">${dayLbl}</span><span class="d-num">${numLbl}</span></div>
+          <div><div style="font-size:15px;font-weight:600;color:#1C262B;">${tx.note}</div><div style="font-size:12px;color:var(--mut);margin-top:2px;">${timePrefix}<span style="color:${col};font-weight:600;">${tx.category}</span> (${tx.account||'Gaji'})</div>${kHtml}</div>
         </div>
-        <div class="tx-amt-col">
-          <div style="font-weight:700;font-size:15px;color:${inc?'var(--grn)':'var(--red)'};font-variant-numeric:tabular-nums;">${inc?'+':'-'}RM${tx.amount.toFixed(2)}</div>
-          <div style="font-size:12px;color:var(--mut);margin-top:2px;">${tx.tag||''}</div>
-        </div>
+        <div class="tx-amt-col"><div style="font-weight:700;font-size:15px;color:${inc?'var(--grn)':'var(--red)'};font-variant-numeric:tabular-nums;">${inc?'+':'-'}RM${tx.amount.toFixed(2)}</div><div style="font-size:12px;color:var(--mut);margin-top:2px;">${tx.tag||''}</div></div>
       </div>`;
     }
     function repHtml(elId,map,tot){
